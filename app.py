@@ -1900,6 +1900,46 @@ def delete_vendor(vendor_id):
     return redirect("/vendors")
 
 
+@app.route("/flour_sales/report")
+@login_required
+@block_weighbridge_operator
+def flour_sales_report():
+    return render_template("flour_sales_report.html")
+
+
+@app.route("/api/flour_sales/report")
+@login_required
+@block_weighbridge_operator
+def api_flour_sales_report():
+    """Per-day totals for a date range (inclusive)."""
+    today = datetime.now().strftime("%Y-%m-%d")
+    start = request.args.get("start") or today[:8] + "01"
+    end = request.args.get("end") or today
+    try:
+        with get_db() as conn:
+            _ensure_flour_sales_tables(conn)
+            cur = conn.cursor(dictionary=True)
+            cur.execute("""
+                SELECT sale_date, COUNT(*) AS invoices, SUM(bags) AS bags,
+                       SUM(flour_val) AS flour_val, SUM(bran_kg) AS bran_kg,
+                       SUM(bran_val) AS bran_val, SUM(extra_bran_kg) AS extra_bran_kg,
+                       SUM(extra_bran_val) AS extra_bran_val, SUM(empties) AS empties,
+                       SUM(service) AS service, SUM(union_fee) AS union_fee, SUM(total) AS total
+                FROM flour_sales WHERE sale_date BETWEEN %s AND %s
+                GROUP BY sale_date ORDER BY sale_date
+            """, (start, end))
+            days = []
+            for r in cur.fetchall():
+                d = {k: float(v or 0) for k, v in r.items() if k != "sale_date"}
+                d["date"] = r["sale_date"].strftime("%Y-%m-%d")
+                d["load"] = d["bags"] / 8
+                days.append(d)
+        return jsonify({"success": True, "days": days})
+    except Exception as e:
+        print(f"Error in flour sales report: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 @app.route("/flour_sales")
 @login_required
 @block_weighbridge_operator
