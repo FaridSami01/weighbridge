@@ -674,6 +674,8 @@ def second_weighing():
                 conn.commit()
             
             flash(_('second_weighing_saved'), 'success')
+            if request.form.get('print') == '1':
+                return redirect(f'/print-weighbridge/{int(intake_id)}?autoprint=1&back=/intake/history')
             return redirect('/intake/history')  # Redirect to history to see the completed entry
             
         except Exception as e:
