@@ -1634,7 +1634,6 @@ def conditioning_history():
 
 @app.route("/vendors", methods=["GET", "POST"])
 @login_required
-@block_weighbridge_operator
 def vendors():
     if request.method == "POST":
         try:
@@ -1754,7 +1753,6 @@ def _invoice_row_to_dict(row):
 
 @app.route("/vendors/<int:vendor_id>/edit", methods=["POST"])
 @login_required
-@block_weighbridge_operator
 def edit_vendor(vendor_id):
     try:
         name = request.form.get("name", "").strip()
@@ -1781,7 +1779,6 @@ def edit_vendor(vendor_id):
 
 @app.route("/vendors/<int:vendor_id>/delete", methods=["POST"])
 @login_required
-@block_weighbridge_operator
 def delete_vendor(vendor_id):
     try:
         with get_db() as conn:
