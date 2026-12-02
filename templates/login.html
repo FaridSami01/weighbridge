@@ -1,8 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{ lang }}">
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
 <head>
     <meta charset="UTF-8">
-    <title>{{ t.login }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t.login }} · {{ t.mill_name }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
@@ -13,11 +17,9 @@
     <div class="modern-login-box">
 
         <div class="modern-login-header">
-            <h1 class="modern-login-title">{{ t.login }}</h1>
-            <p class="modern-login-subtitle">
-                {{ t.mill_name }}<br>
-                {{ t.mill_name_ar }}
-            </p>
+            <div class="modern-login-logo">🌾</div>
+            <h1 class="modern-login-title">{{ t.mill_name_ar if lang == 'ar' else t.mill_name }}</h1>
+            <p class="modern-login-subtitle">{{ t.login }}</p>
         </div>
 
         {% if error %}
@@ -35,6 +37,7 @@
                     name="username"
                     class="modern-input"
                     placeholder="{{ t.username }}"
+                    autocomplete="username"
                     required
                 >
             </div>
@@ -46,6 +49,7 @@
                     name="password"
                     class="modern-input"
                     placeholder="{{ t.password }}"
+                    autocomplete="current-password"
                     required
                 >
             </div>
@@ -55,6 +59,10 @@
             </button>
 
         </form>
+
+        <div class="login-lang">
+            <a href="/lang/en">English</a> · <a href="/lang/ar">العربية</a>
+        </div>
 
     </div>
 

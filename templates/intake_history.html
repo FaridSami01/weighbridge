@@ -3,14 +3,13 @@
 
 <style>
 /* Modern Intake History Styling */
-.history-container {
-    padding: 20px;
-    background: #f8f9fa;
-    min-height: 100vh;
-}
+.history-container { }
+.history-subtitle { margin: 4px 0 0; color: var(--gold-200); }
+.filters-title { margin: 0 0 18px; color: var(--navy-800); }
 
 .history-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--grad-navy);
+    border-bottom: 4px solid var(--gold-500);
     color: white;
     padding: 30px;
     border-radius: 12px;
@@ -71,7 +70,7 @@
 
 .filter-group label {
     font-weight: 600;
-    color: #2c3e50;
+    color: var(--navy-800);
     margin-bottom: 5px;
     font-size: 14px;
 }
@@ -79,7 +78,7 @@
 .filter-group input,
 .filter-group select {
     padding: 10px;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--border);
     border-radius: 6px;
     font-size: 14px;
     transition: all 0.3s;
@@ -88,7 +87,7 @@
 .filter-group input:focus,
 .filter-group select:focus {
     outline: none;
-    border-color: #667eea;
+    border-color: var(--navy-500);
     box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
@@ -113,7 +112,7 @@
 }
 
 .btn-primary {
-    background: #667eea;
+    background: var(--navy-500);
     color: white;
 }
 
@@ -124,12 +123,12 @@
 }
 
 .btn-success {
-    background: #10b981;
+    background: var(--success);
     color: white;
 }
 
 .btn-success:hover {
-    background: #059669;
+    background: var(--success);
     transform: translateY(-2px);
 }
 
@@ -143,7 +142,7 @@
 }
 
 .btn-warning {
-    background: #f59e0b;
+    background: var(--gold-500);
     color: white;
 }
 
@@ -162,8 +161,8 @@
 
 .table-header {
     padding: 20px;
-    background: #f8f9fa;
-    border-bottom: 2px solid #e0e0e0;
+    background: #faf8f3;
+    border-bottom: 2px solid var(--border);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -174,7 +173,7 @@
 .table-title {
     font-size: 18px;
     font-weight: 600;
-    color: #2c3e50;
+    color: var(--navy-800);
 }
 
 .table-actions {
@@ -189,7 +188,7 @@
 }
 
 .modern-table thead {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--grad-navy);
     color: white;
 }
 
@@ -202,12 +201,12 @@
 }
 
 .modern-table tbody tr {
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--border);
     transition: all 0.2s;
 }
 
 .modern-table tbody tr:hover {
-    background: #f8f9fa;
+    background: #faf8f3;
     transform: scale(1.01);
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
@@ -216,7 +215,7 @@
     padding: 15px;
     text-align: right;
     font-size: 14px;
-    color: #2c3e50;
+    color: var(--navy-800);
 }
 
 /* Status Badges */
@@ -250,30 +249,30 @@
 }
 
 .action-btn-view {
-    background: #3b82f6;
+    background: var(--navy-500);
     color: white;
 }
 
 .action-btn-view:hover {
-    background: #2563eb;
+    background: var(--navy-500);
 }
 
 .action-btn-edit {
-    background: #10b981;
+    background: var(--success);
     color: white;
 }
 
 .action-btn-edit:hover {
-    background: #059669;
+    background: var(--success);
 }
 
 .action-btn-delete {
-    background: #ef4444;
+    background: var(--danger);
     color: white;
 }
 
 .action-btn-delete:hover {
-    background: #dc2626;
+    background: var(--danger);
 }
 
 .action-btn-print {
@@ -290,7 +289,7 @@
     width: 18px;
     height: 18px;
     cursor: pointer;
-    accent-color: #667eea;
+    accent-color: var(--navy-500);
 }
 
 .row-checkbox:hover, #selectAll:hover {
@@ -303,7 +302,7 @@
 }
 
 #bulkDeleteBtn:hover {
-    background: #dc2626 !important;
+    background: var(--danger) !important;
     transform: scale(1.05);
 }
 
@@ -319,13 +318,13 @@
     align-items: center;
     gap: 10px;
     padding: 20px;
-    background: #f8f9fa;
-    border-top: 2px solid #e0e0e0;
+    background: #faf8f3;
+    border-top: 2px solid var(--border);
 }
 
 .pagination button {
     padding: 8px 16px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--border);
     background: white;
     border-radius: 6px;
     cursor: pointer;
@@ -333,9 +332,9 @@
 }
 
 .pagination button:hover:not(:disabled) {
-    background: #667eea;
+    background: var(--navy-500);
     color: white;
-    border-color: #667eea;
+    border-color: var(--navy-500);
 }
 
 .pagination button:disabled {
@@ -363,7 +362,7 @@
 
 .empty-state h3 {
     margin: 0 0 10px 0;
-    color: #2c3e50;
+    color: var(--navy-800);
 }
 
 /* Loading Spinner */
@@ -374,7 +373,7 @@
 
 .spinner {
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #667eea;
+    border-top: 4px solid var(--navy-500);
     border-radius: 50%;
     width: 40px;
     height: 40px;
@@ -425,47 +424,47 @@
     <!-- Header with Stats -->
     <div class="history-header">
         <h1>📋 {{ t.intake_history }}</h1>
-        <p style="margin: 5px 0 0 0; opacity: 0.9;">سجل استلام القمح / Wheat Intake Records</p>
+        <p class="history-subtitle">{{ t.intake_history_sub }}</p>
         
         <div class="history-stats">
             <div class="stat-card">
                 <div class="stat-value" id="totalRecords">{{ records|length }}</div>
-                <div class="stat-label">إجمالي السجلات / Total Records</div>
+                <div class="stat-label">{{ t.total_records }}</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value" id="totalWeight">-</div>
-                <div class="stat-label">إجمالي الوزن / Total Weight (kg)</div>
+                <div class="stat-label">{{ t.total_net_weight }}</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value" id="pendingCount">-</div>
-                <div class="stat-label">معلقة / Pending</div>
+                <div class="stat-label">{{ t.pending }}</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value" id="completedCount">-</div>
-                <div class="stat-label">مكتملة / Completed</div>
+                <div class="stat-label">{{ t.completed }}</div>
             </div>
         </div>
     </div>
 
     <!-- Filters Section -->
     <div class="filters-section">
-        <h3 style="margin: 0 0 20px 0; color: #2c3e50;">🔍 البحث والفلترة / Search & Filters</h3>
+        <h3 class="filters-title">🔍 {{ t.search_filters }}</h3>
         
         <div class="filters-grid">
             <div class="filter-group">
-                <label>من تاريخ / From Date</label>
+                <label>{{ t.from_date }}</label>
                 <input type="date" id="filterDateFrom" onchange="applyFilters()">
             </div>
             
             <div class="filter-group">
-                <label>إلى تاريخ / To Date</label>
+                <label>{{ t.to_date }}</label>
                 <input type="date" id="filterDateTo" onchange="applyFilters()">
             </div>
             
             <div class="filter-group">
-                <label>العميل / Vendor</label>
+                <label>{{ t.vendor }}</label>
                 <select id="filterVendor" onchange="applyFilters()">
-                    <option value="">الكل / All</option>
+                    <option value="">{{ t.all }}</option>
                     {% for vendor in vendors %}
                     <option value="{{ vendor.name }}">{{ vendor.name }}</option>
                     {% endfor %}
@@ -473,42 +472,42 @@
             </div>
             
             <div class="filter-group">
-                <label>النوع / Type</label>
+                <label>{{ t.movement_direction }}</label>
                 <select id="filterType" onchange="applyFilters()">
-                    <option value="">الكل / All</option>
-                    <option value="صادر">صادر</option>
-                    <option value="وارد">وارد</option>
+                    <option value="">{{ t.all }}</option>
+                    <option value="صادر">{{ t.outgoing }}</option>
+                    <option value="وارد">{{ t.incoming }}</option>
                 </select>
             </div>
             
             <div class="filter-group">
-                <label>الحالة / Status</label>
+                <label>{{ t.status }}</label>
                 <select id="filterStatus" onchange="applyFilters()">
-                    <option value="">الكل / All</option>
-                    <option value="pending">معلقة / Pending</option>
-                    <option value="completed">مكتملة / Completed</option>
+                    <option value="">{{ t.all }}</option>
+                    <option value="pending">{{ t.pending }}</option>
+                    <option value="completed">{{ t.completed }}</option>
                 </select>
             </div>
             
             <div class="filter-group">
-                <label>بحث / Search</label>
-                <input type="text" id="searchText" placeholder="رقم السيارة، السائق، المحافظة..." 
+                <label>{{ t.search }}</label>
+                <input type="text" id="searchText" placeholder="{{ t.search_intake_placeholder }}" 
                        oninput="applyFilters()">
             </div>
         </div>
         
         <div class="filter-actions">
             <button class="btn btn-secondary" onclick="clearFilters()">
-                🔄 مسح الفلترة / Clear Filters
+                🔄 {{ t.clear_filters }}
             </button>
             <button class="btn btn-warning" onclick="exportToExcel()">
-                📊 تصدير Excel / Export Excel
+                📊 {{ t.export_excel }}
             </button>
             <button class="btn btn-success" onclick="window.print()">
-                🖨️ طباعة / Print
+                🖨️ {{ t.print }}
             </button>
             <button class="btn btn-primary" onclick="window.location.href='/intake'">
-                ➕ وزنة جديدة / New Intake
+                ➕ {{ t.new_intake }}
             </button>
         </div>
     </div>
@@ -517,23 +516,23 @@
     <div class="table-container">
         <div class="table-header">
             <div class="table-title">
-                📑 السجلات / Records (<span id="filteredCount">{{ records|length }}</span>)
+                📑 {{ t.records }} (<span id="filteredCount">{{ records|length }}</span>)
             </div>
             <div class="table-actions" style="display: flex; gap: 10px; align-items: center;">
                 {% if session.get('role') == 'ADMIN' %}
                 <button id="bulkDeleteBtn" 
                         onclick="bulkDeleteRecords()" 
-                        style="display: none; background: #ef4444; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;"
-                        title="حذف المحدد / Delete Selected">
-                    🗑️ حذف المحدد (<span id="selectedCount">0</span>)
+                        class="btn btn-danger" style="display: none;"
+                        title="{{ t.delete_selected }}">
+                    🗑️ {{ t.delete_selected }} (<span id="selectedCount">0</span>)
                 </button>
                 {% endif %}
                 <select id="rowsPerPage" onchange="changeRowsPerPage()">
-                    <option value="10">10 صفوف</option>
-                    <option value="25" selected>25 صفوف</option>
-                    <option value="50">50 صفوف</option>
-                    <option value="100">100 صفوف</option>
-                    <option value="all">الكل / All</option>
+                    <option value="10">10 {{ t.rows }}</option>
+                    <option value="25" selected>25 {{ t.rows }}</option>
+                    <option value="50">50 {{ t.rows }}</option>
+                    <option value="100">100 {{ t.rows }}</option>
+                    <option value="all">{{ t.all }}</option>
                 </select>
             </div>
         </div>
@@ -543,20 +542,20 @@
                 <tr>
                     {% if session.get('role') == 'ADMIN' %}
                     <th style="width: 40px;">
-                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()" title="تحديد الكل / Select All">
+                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()" title="{{ t.select_all }}">
                     </th>
                     {% endif %}
                     <th>#</th>
-                    <th>التاريخ / Date</th>
-                    <th>العميل / Vendor</th>
-                    <th>رقم السيارة / Truck</th>
-                    <th>المقطورة / Trailer</th>
-                    <th>النوع / Type</th>
-                    <th>الوزنة الأولى / 1st Weight</th>
-                    <th>الوزنة الثانية / 2nd Weight</th>
-                    <th>الصافي / Net</th>
-                    <th>الحالة / Status</th>
-                    <th>الإجراءات / Actions</th>
+                    <th>{{ t.date }}</th>
+                    <th>{{ t.vendor }}</th>
+                    <th>{{ t.truck_number }}</th>
+                    <th>{{ t.trailer_number }}</th>
+                    <th>{{ t.movement_direction }}</th>
+                    <th>{{ t.first_weight }}</th>
+                    <th>{{ t.second_weight }}</th>
+                    <th>{{ t.net_weight }}</th>
+                    <th>{{ t.status }}</th>
+                    <th>{{ t.actions }}</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
@@ -567,6 +566,7 @@
                         data-type="{{ r.wheat_type or '' }}"
                         data-status="{{ 'completed' if r.second_weight and r.second_weight > 0 else 'pending' }}"
                         data-date="{{ r.captured_at.strftime('%Y-%m-%d') if r.captured_at else '' }}"
+                        data-net="{{ (r.net_weight or 0)|float }}"
                         data-search="{{ r.truck_number or '' }} {{ r.driver_name or '' }} {{ r.governorate or '' }}">
                         {% if session.get('role') == 'ADMIN' %}
                         <td>
@@ -578,32 +578,32 @@
                         <td>{{ r.vendor_name or '-' }}</td>
                         <td>{{ r.truck_number or '-' }}</td>
                         <td>{{ r.trailer_number or '-' }}</td>
-                        <td>{{ r.wheat_type or '-' }}</td>
-                        <td>{{ (r.fine_bran_given or 0)|float|round(2) }} kg</td>
-                        <td>{{ (r.second_weight or 0)|float|round(2) }} kg</td>
-                        <td>{{ (r.net_weight or 0)|float|round(2) }} kg</td>
+                        <td>{{ t.outgoing if r.wheat_type == 'صادر' else (t.incoming if r.wheat_type == 'وارد' else (r.wheat_type or '-')) }}</td>
+                        <td>{{ (r.fine_bran_given or 0)|float|round(2) }} {{ t.kg }}</td>
+                        <td>{{ (r.second_weight or 0)|float|round(2) }} {{ t.kg }}</td>
+                        <td>{{ (r.net_weight or 0)|float|round(2) }} {{ t.kg }}</td>
                         <td>
                             {% if r.second_weight and r.second_weight > 0 %}
-                                <span class="status-badge status-completed">✅ مكتمل</span>
+                                <span class="status-badge status-completed">✅ {{ t.completed }}</span>
                             {% else %}
-                                <span class="status-badge status-pending">⏳ معلق</span>
+                                <span class="status-badge status-pending">⏳ {{ t.pending }}</span>
                             {% endif %}
                         </td>
                         <td>
                             <button class="action-btn action-btn-view" onclick="viewRecord({{ r.id }})">
-                                👁️ عرض
+                                👁️ {{ t.view }}
                             </button>
                             {% if not r.second_weight or r.second_weight == 0 %}
                             <button class="action-btn action-btn-edit" onclick="completeWeighing({{ r.id }})">
-                                ⚖️ إكمال
+                                ⚖️ {{ t.complete }}
                             </button>
                             {% endif %}
                             <button class="action-btn action-btn-print" onclick="printIntakeReceipt({{ r.id }})">
-                                🖨️ طباعة
+                                🖨️ {{ t.print }}
                             </button>
                             {% if session.get('role') == 'ADMIN' %}
                             <button class="action-btn action-btn-delete" onclick="deleteRecord({{ r.id }})">
-                                🗑️ حذف
+                                🗑️ {{ t.delete }}
                             </button>
                             {% endif %}
                         </td>
@@ -613,8 +613,8 @@
                     <tr>
                         <td colspan="11" class="empty-state">
                             <div class="empty-state-icon">📭</div>
-                            <h3>لا توجد سجلات</h3>
-                            <p>ابدأ بإضافة أول وزنة</p>
+                            <h3>{{ t.no_records }}</h3>
+                            <p>{{ t.no_records_hint }}</p>
                         </td>
                     </tr>
                 {% endif %}
@@ -623,11 +623,11 @@
         
         <!-- Pagination -->
         <div class="pagination" id="pagination">
-            <button onclick="previousPage()" id="prevBtn">⏮️ السابق</button>
+            <button onclick="previousPage()" id="prevBtn">{{ t.previous }}</button>
             <span class="page-info">
-                صفحة <span id="currentPage">1</span> من <span id="totalPages">1</span>
+                {{ t.page }} <span id="currentPage">1</span> / <span id="totalPages">1</span>
             </span>
-            <button onclick="nextPage()" id="nextBtn">التالي ⏭️</button>
+            <button onclick="nextPage()" id="nextBtn">{{ t.next }}</button>
         </div>
     </div>
 </div>
@@ -653,8 +653,7 @@ function calculateStats() {
     let completed = 0;
     
     rows.forEach(row => {
-        const netWeight = parseFloat(row.cells[8].textContent) || 0;
-        totalWeight += netWeight;
+        totalWeight += parseFloat(row.dataset.net) || 0;
         
         if (row.dataset.status === 'pending') {
             pending++;
@@ -664,7 +663,7 @@ function calculateStats() {
     });
     
     document.getElementById('totalRecords').textContent = rows.length;
-    document.getElementById('totalWeight').textContent = totalWeight.toLocaleString('en-US', {maximumFractionDigits: 0}) + ' kg';
+    document.getElementById('totalWeight').textContent = totalWeight.toLocaleString('en-US', {maximumFractionDigits: 0}) + ' ' + T.kg;
     document.getElementById('pendingCount').textContent = pending;
     document.getElementById('completedCount').textContent = completed;
 }
@@ -752,7 +751,7 @@ function previousPage() {
 }
 
 function nextPage() {
-    const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+    const totalPages = rowsPerPage === 'all' ? 1 : Math.ceil(filteredRows.length / rowsPerPage);
     if (currentPage < totalPages) {
         currentPage++;
         displayPage();
@@ -772,7 +771,7 @@ function completeWeighing(id) {
 
 // Delete Record (Admin only)
 function deleteRecord(id) {
-    if (!confirm('هل أنت متأكد من حذف هذا السجل؟\nAre you sure you want to delete this record?\n\nThis action cannot be undone!')) {
+    if (!confirm(T.confirm_delete_record)) {
         return;
     }
     
@@ -785,15 +784,15 @@ function deleteRecord(id) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert('تم حذف السجل بنجاح!\nRecord deleted successfully!');
+            alert(T.record_deleted);
             location.reload();
         } else {
-            alert('فشل حذف السجل: ' + (data.error || 'Unknown error'));
+            alert(T.delete_failed + ': ' + (data.error || ''));
         }
     })
     .catch(error => {
         console.error('Delete error:', error);
-        alert('خطأ في الحذف: ' + error);
+        alert(T.delete_failed + ': ' + error);
     });
 }
 
@@ -834,11 +833,11 @@ function bulkDeleteRecords() {
     const ids = Array.from(checkboxes).map(cb => cb.value);
     
     if (ids.length === 0) {
-        alert('الرجاء تحديد سجلات للحذف\nPlease select records to delete');
+        alert(T.select_records_to_delete);
         return;
     }
     
-    const confirmMsg = `هل أنت متأكد من حذف ${ids.length} سجل؟\nAre you sure you want to delete ${ids.length} record(s)?\n\nThis action cannot be undone!`;
+    const confirmMsg = T.confirm_delete_records.replace('{n}', ids.length);
     
     if (!confirm(confirmMsg)) {
         return;
@@ -847,7 +846,7 @@ function bulkDeleteRecords() {
     // Show progress
     const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
     const originalText = bulkDeleteBtn.innerHTML;
-    bulkDeleteBtn.innerHTML = '⏳ جاري الحذف...';
+    bulkDeleteBtn.innerHTML = '⏳ ' + T.deleting;
     bulkDeleteBtn.disabled = true;
     
     // Delete records one by one
@@ -871,15 +870,15 @@ function bulkDeleteRecords() {
     ))
     .then(() => {
         if (failed === 0) {
-            alert(`✅ تم حذف ${deleted} سجل بنجاح!\nSuccessfully deleted ${deleted} record(s)!`);
+            alert('✅ ' + T.records_deleted.replace('{n}', deleted));
         } else {
-            alert(`⚠️ تم حذف ${deleted} سجل\nفشل حذف ${failed} سجل\n\nDeleted: ${deleted}\nFailed: ${failed}`);
+            alert('⚠️ ' + T.records_deleted_partial.replace('{n}', deleted).replace('{f}', failed));
         }
         location.reload();
     })
     .catch(error => {
         console.error('Bulk delete error:', error);
-        alert('خطأ في الحذف الجماعي: ' + error);
+        alert(T.delete_failed + ': ' + error);
         bulkDeleteBtn.innerHTML = originalText;
         bulkDeleteBtn.disabled = false;
     });
@@ -891,7 +890,7 @@ function printIntakeReceipt(id) {
     .then(r => r.json())
     .then(res => {
         if (!res.success) {
-            alert('خطأ في تحميل البيانات: ' + (res.error || 'Unknown error'));
+            alert(T.error_loading_data + ': ' + (res.error || ''));
             return;
         }
         
@@ -937,7 +936,7 @@ function printIntakeReceipt(id) {
 <body>
     <div class="header">
         <h1>مطاحن المهندس الحديثة</h1>
-        <h2>Modern Engineer Mills</h2>
+        <h2>Al Mohandes Modern Mills</h2>
         <p>إيصال الوزن / Weighing Receipt</p>
         <p class="receipt-num">رقم: ${d.id}</p>
     </div>
@@ -994,25 +993,27 @@ function printIntakeReceipt(id) {
     })
     .catch(err => {
         console.error('Print error:', err);
-        alert('خطأ في الطباعة: ' + err);
+        alert(T.error_loading_data + ': ' + err);
     });
 }
 
 // Export to Excel
 function exportToExcel() {
+    // Admins have an extra checkbox column at the start, so read cells from an offset
+    const o = document.getElementById('selectAll') ? 1 : 0;
     const rows = filteredRows.map(row => {
-        const cells = row.cells;
+        const c = i => row.cells[i + o].textContent.trim();
         return {
-            'ID': cells[0].textContent,
-            'Date': cells[1].textContent,
-            'Vendor': cells[2].textContent,
-            'Truck': cells[3].textContent,
-            'Trailer': cells[4].textContent,
-            'Type': cells[5].textContent,
-            'First Weight': cells[6].textContent,
-            'Second Weight': cells[7].textContent,
-            'Net Weight': cells[8].textContent,
-            'Status': cells[9].textContent
+            'ID': row.dataset.id,
+            [T.date]: c(1),
+            [T.vendor]: c(2),
+            [T.truck_number]: c(3),
+            [T.trailer_number]: c(4),
+            [T.movement_direction]: c(5),
+            [T.first_weight]: c(6),
+            [T.second_weight]: c(7),
+            [T.net_weight]: c(8),
+            [T.status]: c(9)
         };
     });
     

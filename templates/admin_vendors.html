@@ -1,15 +1,22 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ t.vendors }}</h1>
-<button>{{ t.add }}</button>
-<form method="post">
-    <input name="name" placeholder="Vendor name" required>
-    <button>Add</button>
-</form>
+<h1 class="page-title">{{ t.manage_vendors }}</h1>
 
-<ul>
-{% for v in vendors %}
-    <li>{{ v.name }}</li>
-{% endfor %}
-</ul>
+<div class="card" style="padding: 18px; margin-bottom: 18px;">
+    {# /vendors handles adding; /admin/vendors only lists #}
+    <form method="post" action="/vendors" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input name="name" placeholder="{{ t.vendor_name }}" required style="flex: 1; min-width: 220px;">
+        <button class="btn btn-primary">{{ t.add_vendor }}</button>
+    </form>
+</div>
+
+<div class="card" style="padding: 8px 18px;">
+    <ul style="list-style: none;">
+    {% for v in vendors %}
+        <li style="padding: 10px 0; border-bottom: 1px solid var(--border);">{{ v.name }}</li>
+    {% else %}
+        <li class="muted" style="padding: 14px 0;">{{ t.no_vendors }}</li>
+    {% endfor %}
+    </ul>
+</div>
 {% endblock %}

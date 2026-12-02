@@ -1,10 +1,22 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ t.reports }}</h1>
-<button>{{ t.add }}</button>
-<form method="POST">
-<label>{{ t.from_date }}</label><input type="date" name="date_from">
-<label>{{ t.to_date }}</label><input type="date" name="date_to">
-<button>{{ t.generate_report }}</button>
-</form>
+<style>
+.hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.hub a { display: block; padding: 22px; text-decoration: none; color: inherit; border-inline-start: 5px solid var(--gold-500); transition: transform .15s, box-shadow .15s; }
+.hub a:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.hub .ico { font-size: 30px; }
+.hub .ttl { font-size: 17px; font-weight: 700; color: var(--navy-800); margin-top: 8px; }
+.hub .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+</style>
+
+<h1 class="page-title">{{ t.reports }}</h1>
+
+<div class="hub">
+    <a href="/intake/history" class="card"><div class="ico">📋</div><div class="ttl">{{ t.intake_history }}</div><div class="sub">{{ t.report_intake_sub }}</div></a>
+    <a href="/packing" class="card"><div class="ico">📦</div><div class="ttl">{{ t.packing_production }}</div><div class="sub">{{ t.report_packing_sub }}</div></a>
+    <a href="/flour_sales/report" class="card"><div class="ico">📈</div><div class="ttl">{{ t.flour_sales_report }}</div><div class="sub">{{ t.report_flour_sub }}</div></a>
+    <a href="/accounting" class="card"><div class="ico">💰</div><div class="ttl">{{ t.accounting }}</div><div class="sub">{{ t.report_accounting_sub }}</div></a>
+    <a href="/stock" class="card"><div class="ico">🏬</div><div class="ttl">{{ t.stock }}</div><div class="sub">{{ t.report_stock_sub }}</div></a>
+    <a href="/conditioning/history" class="card"><div class="ico">🗂️</div><div class="ttl">{{ t.conditioning_history }}</div><div class="sub">{{ t.report_conditioning_sub }}</div></a>
+</div>
 {% endblock %}

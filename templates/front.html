@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ t.mill_name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <style>
         * {
             margin: 0;
@@ -12,7 +14,7 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: var(--font);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -40,7 +42,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.5);
+            background: linear-gradient(135deg, rgba(15, 31, 61, .85), rgba(30, 60, 114, .55));
             z-index: -1;
         }
 
@@ -139,7 +141,7 @@
         .signin-button {
             display: inline-block;
             background: white;
-            color: #1565c0;
+            color: var(--navy-800);
             text-decoration: none;
             padding: 20px 60px;
             border-radius: 50px;
@@ -153,7 +155,7 @@
         .signin-button:hover {
             transform: translateY(-3px);
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-            background: #f8fafc;
+            background: var(--gold-200);
         }
 
         .signin-button:active {
@@ -245,34 +247,30 @@
         <!-- Logo -->
         <div class="logo-section">
             <div class="logo-circle">🌾</div>
-            <h1 class="company-name">{{ t.mill_name }}</h1>
-            <p class="company-name-ar">{{ t.mill_name_ar }}</p>
+            <h1 class="company-name">{{ t.mill_name_ar if lang == 'ar' else t.mill_name }}</h1>
+            <p class="company-name-ar">{{ t.mill_name if lang == 'ar' else t.mill_name_ar }}</p>
         </div>
 
         <!-- Tagline -->
         <p class="tagline">
-            Advanced Mill Management System<br>
-            نظام إدارة المطاحن المتقدم
+            {{ t.tagline }}
         </p>
 
         <!-- Features Grid -->
         <div class="features-grid">
             <div class="feature-box">
                 <div class="feature-icon">⚖️</div>
-                <div class="feature-label">Weighbridge</div>
-                <div class="feature-label-ar">ميزان الجسر</div>
+                <div class="feature-label">{{ t.weighbridge }}</div>
             </div>
 
             <div class="feature-box">
                 <div class="feature-icon">📦</div>
-                <div class="feature-label">Packing</div>
-                <div class="feature-label-ar">التعبئة</div>
+                <div class="feature-label">{{ t.packing }}</div>
             </div>
 
             <div class="feature-box">
                 <div class="feature-icon">📊</div>
-                <div class="feature-label">Analytics</div>
-                <div class="feature-label-ar">التحليلات</div>
+                <div class="feature-label">{{ t.analytics }}</div>
             </div>
         </div>
 
@@ -285,21 +283,21 @@
         <div class="stats-row">
             <div class="stat">
                 <div class="stat-value">240</div>
-                <div class="stat-label">TPD Capacity</div>
+                <div class="stat-label">{{ t.tons_day }}</div>
             </div>
             <div class="stat">
                 <div class="stat-value">3</div>
-                <div class="stat-label">Packing Lines</div>
+                <div class="stat-label">{{ t.packing_lines }}</div>
             </div>
             <div class="stat">
                 <div class="stat-value">24/7</div>
-                <div class="stat-label">Monitoring</div>
+                <div class="stat-label">{{ t.monitoring }}</div>
             </div>
         </div>
 
         <!-- Footer -->
         <div class="footer-text">
-            © 2026 Al Mohandes Modern Mills
+            © {{ t.mill_name_ar if lang == 'ar' else t.mill_name }} · <a href="/lang/en" style="color: inherit">English</a> · <a href="/lang/ar" style="color: inherit">العربية</a>
         </div>
     </div>
 </body>

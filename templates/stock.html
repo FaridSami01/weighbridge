@@ -3,7 +3,7 @@
 
 <style>
 * { box-sizing: border-box; }
-body { direction: rtl; font-family: Arial, sans-serif; }
+
 
 .page-header {
     display: flex;
@@ -11,7 +11,7 @@ body { direction: rtl; font-family: Arial, sans-serif; }
     align-items: center;
     margin-bottom: 25px;
     padding: 20px 25px;
-    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    background: var(--grad-navy);
     border-radius: 12px;
     color: white;
 }
@@ -31,14 +31,14 @@ body { direction: rtl; font-family: Arial, sans-serif; }
     padding: 20px;
     text-align: center;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    border-top: 4px solid #667eea;
+    border-top: 4px solid var(--navy-500);
 }
 
-.summary-card.low { border-top-color: #ef4444; }
-.summary-card.ok  { border-top-color: #10b981; }
+.summary-card.low { border-top-color: var(--danger); }
+.summary-card.ok  { border-top-color: var(--success); }
 
-.card-value { font-size: 28px; font-weight: bold; color: #1e3c72; }
-.card-label { font-size: 13px; color: #6b7280; margin-top: 5px; }
+.card-value { font-size: 28px; font-weight: bold; color: var(--navy-700); }
+.card-label { font-size: 13px; color: var(--muted); margin-top: 5px; }
 
 .card {
     background: white;
@@ -51,10 +51,10 @@ body { direction: rtl; font-family: Arial, sans-serif; }
 .card-title {
     font-size: 16px;
     font-weight: bold;
-    color: #1e3c72;
+    color: var(--navy-700);
     margin-bottom: 15px;
     padding-bottom: 10px;
-    border-bottom: 2px solid #e5e7eb;
+    border-bottom: 2px solid var(--border);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -70,13 +70,13 @@ body { direction: rtl; font-family: Arial, sans-serif; }
     transition: all 0.2s;
 }
 
-.btn-primary { background: #1e3c72; color: white; }
-.btn-primary:hover { background: #2a5298; }
-.btn-success { background: #10b981; color: white; }
-.btn-success:hover { background: #059669; }
-.btn-danger  { background: #ef4444; color: white; }
-.btn-danger:hover  { background: #dc2626; }
-.btn-warning { background: #f59e0b; color: white; }
+.btn-primary { background: var(--navy-700); color: white; }
+.btn-primary:hover { background: var(--navy-500); }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: var(--success); }
+.btn-danger  { background: var(--danger); color: white; }
+.btn-danger:hover  { background: var(--danger); }
+.btn-warning { background: var(--gold-500); color: white; }
 .btn-warning:hover { background: #d97706; }
 .btn-sm { padding: 5px 12px; font-size: 12px; }
 
@@ -100,37 +100,37 @@ body { direction: rtl; font-family: Arial, sans-serif; }
 .form-group textarea {
     width: 100%;
     padding: 9px 12px;
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--border);
     border-radius: 8px;
     font-size: 13px;
-    font-family: Arial, sans-serif;
+    font-family: inherit;
 }
 
 .form-group input:focus,
 .form-group select:focus {
     outline: none;
-    border-color: #1e3c72;
+    border-color: var(--navy-700);
 }
 
 table { width: 100%; border-collapse: collapse; }
 th {
-    background: #f8fafc;
+    background: #faf8f3;
     padding: 11px 12px;
     text-align: right;
     font-size: 13px;
     font-weight: bold;
     color: #374151;
-    border-bottom: 2px solid #e5e7eb;
+    border-bottom: 2px solid var(--border);
 }
 
 td {
     padding: 10px 12px;
     font-size: 13px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #faf8f3;
     color: #374151;
 }
 
-tr:hover td { background: #f8fafc; }
+tr:hover td { background: #faf8f3; }
 
 .badge {
     padding: 3px 10px;
@@ -141,18 +141,18 @@ tr:hover td { background: #f8fafc; }
 
 .badge-low  { background: #fee2e2; color: #991b1b; }
 .badge-ok   { background: #d1fae5; color: #065f46; }
-.badge-high { background: #dbeafe; color: #1e40af; }
+.badge-high { background: #dbeafe; color: var(--navy-700); }
 
 .search-box {
     width: 100%;
     padding: 9px 12px;
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--border);
     border-radius: 8px;
     font-size: 13px;
     margin-bottom: 15px;
 }
 
-.search-box:focus { outline: none; border-color: #1e3c72; }
+.search-box:focus { outline: none; border-color: var(--navy-700); }
 
 .tabs {
     display: flex;
@@ -163,20 +163,20 @@ tr:hover td { background: #f8fafc; }
 
 .tab-btn {
     padding: 7px 16px;
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--border);
     border-radius: 8px;
     background: white;
     cursor: pointer;
     font-size: 13px;
     font-weight: bold;
-    color: #6b7280;
+    color: var(--muted);
     transition: all 0.2s;
 }
 
 .tab-btn.active {
-    background: #1e3c72;
+    background: var(--navy-700);
     color: white;
-    border-color: #1e3c72;
+    border-color: var(--navy-700);
 }
 
 .modal {
@@ -204,7 +204,7 @@ tr:hover td { background: #f8fafc; }
 .modal-title {
     font-size: 18px;
     font-weight: bold;
-    color: #1e3c72;
+    color: var(--navy-700);
     margin-bottom: 20px;
 }
 
@@ -222,9 +222,9 @@ tr:hover td { background: #f8fafc; }
 
 <!-- Page Header -->
 <div class="page-header">
-    <h1 class="page-title">📦 المخزن / Store</h1>
+    <h1 class="page-title">{{ t.stock }}</h1>
     <button class="btn btn-success" onclick="showModal('addItemModal')">
-        + اضافة صنف
+        + {{ t.add_item }}
     </button>
 </div>
 
@@ -232,35 +232,35 @@ tr:hover td { background: #f8fafc; }
 <div class="summary-cards">
     <div class="summary-card ok">
         <div class="card-value" id="totalItems">0</div>
-        <div class="card-label">اجمالي الاصناف</div>
+        <div class="card-label">{{ t.total_items }}</div>
     </div>
     <div class="summary-card">
         <div class="card-value" id="totalValue">0</div>
-        <div class="card-label">اجمالي القيمة (LE)</div>
+        <div class="card-label">{{ t.total_value }}</div>
     </div>
     <div class="summary-card low">
         <div class="card-value" id="lowStockCount">0</div>
-        <div class="card-label">اصناف منخفضة</div>
+        <div class="card-label">{{ t.low_stock }}</div>
     </div>
     <div class="summary-card">
         <div class="card-value" id="totalCategories">0</div>
-        <div class="card-label">الفئات</div>
+        <div class="card-label">{{ t.categories }}</div>
     </div>
 </div>
 
 <!-- Items Table -->
 <div class="card">
     <div class="card-title">
-        <span>📋 الاصناف / Items</span>
+        <span>📋 {{ t.items_title }}</span>
         <input type="text" class="search-box" id="searchBox"
-               placeholder="بحث عن صنف..." 
+               placeholder="{{ t.search_item }}" 
                style="width: 250px; margin: 0;"
                onkeyup="filterItems()">
     </div>
 
     <!-- Category Filter Tabs -->
     <div class="tabs" id="categoryTabs">
-        <button class="tab-btn active" onclick="filterByCategory('all', this)">الكل</button>
+        <button class="tab-btn active" onclick="filterByCategory('all', this)">{{ t.all }}</button>
     </div>
 
     <div style="overflow-x: auto;">
@@ -268,20 +268,20 @@ tr:hover td { background: #f8fafc; }
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>اسم الصنف</th>
-                    <th>الفئة</th>
-                    <th>الكمية</th>
-                    <th>الوحدة</th>
-                    <th>الحد الادنى</th>
-                    <th>سعر الوحدة</th>
-                    <th>الاجمالي</th>
-                    <th>الموقع</th>
-                    <th>الحالة</th>
-                    <th>الاجراءات</th>
+                    <th>{{ t.item_name }}</th>
+                    <th>{{ t.category }}</th>
+                    <th>{{ t.quantity }}</th>
+                    <th>{{ t.unit }}</th>
+                    <th>{{ t.minimum_level }}</th>
+                    <th>{{ t.unit_cost }}</th>
+                    <th>{{ t.total }}</th>
+                    <th>{{ t.location }}</th>
+                    <th>{{ t.status }}</th>
+                    <th>{{ t.actions }}</th>
                 </tr>
             </thead>
             <tbody id="itemsBody">
-                <tr><td colspan="11" class="empty-state">جاري التحميل...</td></tr>
+                <tr><td colspan="11" class="empty-state">{{ t.loading }}</td></tr>
             </tbody>
         </table>
     </div>
@@ -290,7 +290,7 @@ tr:hover td { background: #f8fafc; }
 <!-- Movement History -->
 <div class="card">
     <div class="card-title">
-        <span>📊 سجل الحركة / Movement History</span>
+        <span>📊 {{ t.stock_movements }}</span>
         <div style="display: flex; gap: 8px; align-items: center;">
             <input type="date" id="movStart" onchange="loadMovements()">
             <input type="date" id="movEnd" onchange="loadMovements()">
@@ -300,18 +300,18 @@ tr:hover td { background: #f8fafc; }
         <table>
             <thead>
                 <tr>
-                    <th>التاريخ</th>
-                    <th>الصنف</th>
-                    <th>النوع</th>
-                    <th>الكمية</th>
-                    <th>الرصيد قبل</th>
-                    <th>الرصيد بعد</th>
-                    <th>ملاحظات</th>
-                    <th>المستخدم</th>
+                    <th>{{ t.date }}</th>
+                    <th>{{ t.item }}</th>
+                    <th>{{ t.movement_type }}</th>
+                    <th>{{ t.quantity }}</th>
+                    <th>{{ t.balance_before }}</th>
+                    <th>{{ t.balance_after }}</th>
+                    <th>{{ t.notes }}</th>
+                    <th>{{ t.user }}</th>
                 </tr>
             </thead>
             <tbody id="movementsBody">
-                <tr><td colspan="8" class="empty-state">اختر فترة زمنية</td></tr>
+                <tr><td colspan="8" class="empty-state">{{ t.choose_period }}</td></tr>
             </tbody>
         </table>
     </div>
@@ -320,52 +320,57 @@ tr:hover td { background: #f8fafc; }
 <!-- ADD ITEM MODAL -->
 <div class="modal" id="addItemModal">
     <div class="modal-content">
-        <div class="modal-title">+ اضافة صنف جديد</div>
+        <div class="modal-title">+ {{ t.add_item }}</div>
         <div class="form-grid">
             <div class="form-group" style="grid-column: 1/-1;">
-                <label>اسم الصنف *</label>
-                <input type="text" id="newItemName" placeholder="اسم الصنف">
+                <label>{{ t.item_name }} *</label>
+                <input type="text" id="newItemName" placeholder="{{ t.item_name }}">
             </div>
             <div class="form-group">
-                <label>الفئة *</label>
-                <input type="text" id="newItemCategory" placeholder="مثال: كيماويات، قطع غيار">
-            </div>
-            <div class="form-group">
-                <label>الوحدة</label>
-                <select id="newItemUnit">
-                    <option value="قطعة">قطعة</option>
-                    <option value="كجم">كجم</option>
-                    <option value="لتر">لتر</option>
-                    <option value="متر">متر</option>
-                    <option value="علبة">علبة</option>
-                    <option value="كرتونة">كرتونة</option>
-                    <option value="طن">طن</option>
+                <label>{{ t.category }} *</label>
+                <select id="newItemCategory">
+                    <option value="flour">{{ t.flour }}</option>
+                    <option value="bran">{{ t.bran }}</option>
+                    <option value="bags">{{ t.cat_bags }}</option>
+                    <option value="other">{{ t.cat_other }}</option>
                 </select>
             </div>
             <div class="form-group">
-                <label>الكمية الحالية</label>
+                <label>{{ t.unit }}</label>
+                <select id="newItemUnit">
+                    <option value="pcs">{{ t.unit_pcs }}</option>
+                    <option value="kg">{{ t.kg }}</option>
+                    <option value="L">{{ t.unit_liter }}</option>
+                    <option value="m">{{ t.unit_meter }}</option>
+                    <option value="box">{{ t.unit_box }}</option>
+                    <option value="carton">{{ t.unit_carton }}</option>
+                    <option value="ton">{{ t.ton }}</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>{{ t.current_stock }}</label>
                 <input type="number" id="newItemQty" value="0" min="0">
             </div>
             <div class="form-group">
-                <label>الحد الادنى</label>
+                <label>{{ t.minimum_level }}</label>
                 <input type="number" id="newItemMin" value="0" min="0">
             </div>
             <div class="form-group">
-                <label>سعر الوحدة (LE)</label>
+                <label>{{ t.unit_cost }} ({{ t.currency }})</label>
                 <input type="number" id="newItemCost" value="0" min="0" step="0.01">
             </div>
             <div class="form-group">
-                <label>الموقع</label>
-                <input type="text" id="newItemLocation" placeholder="مثال: رف A1">
+                <label>{{ t.location }}</label>
+                <input type="text" id="newItemLocation" placeholder="{{ t.location_placeholder }}">
             </div>
             <div class="form-group" style="grid-column: 1/-1;">
-                <label>ملاحظات</label>
-                <input type="text" id="newItemNotes" placeholder="ملاحظات اضافية">
+                <label>{{ t.notes }}</label>
+                <input type="text" id="newItemNotes" placeholder="{{ t.optional_notes }}">
             </div>
         </div>
         <div style="display: flex; gap: 10px; justify-content: flex-end;">
-            <button class="btn btn-primary" onclick="addItem()">حفظ</button>
-            <button class="btn" style="background:#e5e7eb;" onclick="closeModal('addItemModal')">الغاء</button>
+            <button class="btn btn-primary" onclick="addItem()">{{ t.save }}</button>
+            <button class="btn btn-light" onclick="closeModal('addItemModal')">{{ t.cancel }}</button>
         </div>
     </div>
 </div>
@@ -373,29 +378,29 @@ tr:hover td { background: #f8fafc; }
 <!-- ADJUST STOCK MODAL -->
 <div class="modal" id="adjustModal">
     <div class="modal-content">
-        <div class="modal-title" id="adjustTitle">تعديل الكمية</div>
+        <div class="modal-title" id="adjustTitle">{{ t.adjust_stock }}</div>
         <input type="hidden" id="adjustItemId">
         <div class="form-grid">
             <div class="form-group">
-                <label>نوع الحركة</label>
+                <label>{{ t.movement_type }}</label>
                 <select id="adjustType">
-                    <option value="in">اضافة (وارد)</option>
-                    <option value="out">صرف (منصرف)</option>
-                    <option value="set">تحديد الكمية</option>
+                    <option value="in">{{ t.stock_in }}</option>
+                    <option value="out">{{ t.stock_out }}</option>
+                    <option value="set">{{ t.set_quantity }}</option>
                 </select>
             </div>
             <div class="form-group">
-                <label>الكمية</label>
+                <label>{{ t.quantity }}</label>
                 <input type="number" id="adjustQty" value="1" min="0" step="0.01">
             </div>
             <div class="form-group" style="grid-column: 1/-1;">
-                <label>ملاحظات</label>
-                <input type="text" id="adjustNotes" placeholder="سبب التعديل">
+                <label>{{ t.notes }}</label>
+                <input type="text" id="adjustNotes" placeholder="{{ t.adjust_reason }}">
             </div>
         </div>
         <div style="display: flex; gap: 10px; justify-content: flex-end;">
-            <button class="btn btn-success" onclick="submitAdjust()">حفظ</button>
-            <button class="btn" style="background:#e5e7eb;" onclick="closeModal('adjustModal')">الغاء</button>
+            <button class="btn btn-success" onclick="submitAdjust()">{{ t.save }}</button>
+            <button class="btn btn-light" onclick="closeModal('adjustModal')">{{ t.cancel }}</button>
         </div>
     </div>
 </div>
@@ -403,45 +408,50 @@ tr:hover td { background: #f8fafc; }
 <!-- EDIT ITEM MODAL -->
 <div class="modal" id="editItemModal">
     <div class="modal-content">
-        <div class="modal-title">تعديل الصنف</div>
+        <div class="modal-title">{{ t.edit_item }}</div>
         <input type="hidden" id="editItemId">
         <div class="form-grid">
             <div class="form-group" style="grid-column: 1/-1;">
-                <label>اسم الصنف *</label>
+                <label>{{ t.item_name }} *</label>
                 <input type="text" id="editItemName">
             </div>
             <div class="form-group">
-                <label>الفئة</label>
-                <input type="text" id="editItemCategory">
-            </div>
-            <div class="form-group">
-                <label>الوحدة</label>
-                <select id="editItemUnit">
-                    <option value="قطعة">قطعة</option>
-                    <option value="كجم">كجم</option>
-                    <option value="لتر">لتر</option>
-                    <option value="متر">متر</option>
-                    <option value="علبة">علبة</option>
-                    <option value="كرتونة">كرتونة</option>
-                    <option value="طن">طن</option>
+                <label>{{ t.category }}</label>
+                <select id="editItemCategory">
+                    <option value="flour">{{ t.flour }}</option>
+                    <option value="bran">{{ t.bran }}</option>
+                    <option value="bags">{{ t.cat_bags }}</option>
+                    <option value="other">{{ t.cat_other }}</option>
                 </select>
             </div>
             <div class="form-group">
-                <label>الحد الادنى</label>
+                <label>{{ t.unit }}</label>
+                <select id="editItemUnit">
+                    <option value="pcs">{{ t.unit_pcs }}</option>
+                    <option value="kg">{{ t.kg }}</option>
+                    <option value="L">{{ t.unit_liter }}</option>
+                    <option value="m">{{ t.unit_meter }}</option>
+                    <option value="box">{{ t.unit_box }}</option>
+                    <option value="carton">{{ t.unit_carton }}</option>
+                    <option value="ton">{{ t.ton }}</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>{{ t.minimum_level }}</label>
                 <input type="number" id="editItemMin" min="0">
             </div>
             <div class="form-group">
-                <label>سعر الوحدة (LE)</label>
+                <label>{{ t.unit_cost }} ({{ t.currency }})</label>
                 <input type="number" id="editItemCost" min="0" step="0.01">
             </div>
             <div class="form-group">
-                <label>الموقع</label>
+                <label>{{ t.location }}</label>
                 <input type="text" id="editItemLocation">
             </div>
         </div>
         <div style="display: flex; gap: 10px; justify-content: flex-end;">
-            <button class="btn btn-primary" onclick="submitEdit()">حفظ</button>
-            <button class="btn" style="background:#e5e7eb;" onclick="closeModal('editItemModal')">الغاء</button>
+            <button class="btn btn-primary" onclick="submitEdit()">{{ t.save }}</button>
+            <button class="btn btn-light" onclick="closeModal('editItemModal')">{{ t.cancel }}</button>
         </div>
     </div>
 </div>
@@ -449,6 +459,12 @@ tr:hover td { background: #f8fafc; }
 <script>
 let allItems = [];
 let activeCategory = 'all';
+
+const CAT_LABELS = {flour: T.flour, bran: T.bran, bags: T.cat_bags, other: T.cat_other};
+const UNIT_LABELS = {pcs: T.unit_pcs, kg: T.kg, L: T.unit_liter, m: T.unit_meter, box: T.unit_box, carton: T.unit_carton, ton: T.ton};
+const catLabel = c => CAT_LABELS[c] || c || '-';
+const unitLabel = u => UNIT_LABELS[u] || u || '';
+const money = (v, digits) => T.currency + ' ' + parseFloat(v || 0).toLocaleString(undefined, digits === 0 ? {maximumFractionDigits: 0} : {});
 
 // Initialize dates
 const today = new Date().toISOString().split('T')[0];
@@ -478,7 +494,7 @@ function loadItems() {
 function renderItems(items) {
     const tbody = document.getElementById('itemsBody');
     if (!items.length) {
-        tbody.innerHTML = '<tr><td colspan="11" class="empty-state">لا توجد اصناف</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="11" class="empty-state">${T.no_items}</td></tr>`;
         return;
     }
 
@@ -486,29 +502,29 @@ function renderItems(items) {
         const total = (parseFloat(item.quantity) * parseFloat(item.unit_cost || 0)).toFixed(2);
         const isLow = parseFloat(item.quantity) < parseFloat(item.min_level || 0);
         const statusBadge = isLow
-            ? '<span class="badge badge-low">منخفض</span>'
-            : '<span class="badge badge-ok">جيد</span>';
+            ? `<span class="badge badge-low">${T.low}</span>`
+            : `<span class="badge badge-ok">${T.ok}</span>`;
 
         return `<tr data-category="${item.category || ''}">
             <td>${i + 1}</td>
             <td><strong>${item.product_name || '-'}</strong></td>
-            <td>${item.category || '-'}</td>
+            <td>${catLabel(item.category)}</td>
             <td>${parseFloat(item.quantity || 0).toLocaleString()}</td>
-            <td>${item.unit || '-'}</td>
+            <td>${unitLabel(item.unit)}</td>
             <td>${parseFloat(item.min_level || 0).toLocaleString()}</td>
-            <td>LE ${parseFloat(item.unit_cost || 0).toLocaleString()}</td>
-            <td>LE ${parseFloat(total).toLocaleString()}</td>
+            <td>${money(item.unit_cost)}</td>
+            <td>${money(total)}</td>
             <td>${item.location || '-'}</td>
             <td>${statusBadge}</td>
             <td>
-                <button class="btn btn-success btn-sm" onclick="openAdjust(${item.id}, '${item.product_name}')">
-                    +/- كمية
+                <button class="btn btn-success btn-sm" onclick="openAdjust(${item.id})">
+                    ± ${T.quantity}
                 </button>
                 <button class="btn btn-warning btn-sm" onclick="openEdit(${item.id})">
-                    تعديل
+                    ${T.edit}
                 </button>
-                <button class="btn btn-danger btn-sm" onclick="deleteItem(${item.id}, '${item.product_name}')">
-                    حذف
+                <button class="btn btn-danger btn-sm" onclick="deleteItem(${item.id})">
+                    ${T.delete}
                 </button>
             </td>
         </tr>`;
@@ -518,7 +534,7 @@ function renderItems(items) {
 function updateSummary(items) {
     document.getElementById('totalItems').textContent = items.length;
     const totalValue = items.reduce((s, i) => s + (parseFloat(i.quantity) * parseFloat(i.unit_cost || 0)), 0);
-    document.getElementById('totalValue').textContent = 'LE ' + totalValue.toLocaleString(undefined, {maximumFractionDigits: 0});
+    document.getElementById('totalValue').textContent = money(totalValue, 0);
     const lowCount = items.filter(i => parseFloat(i.quantity) < parseFloat(i.min_level || 0)).length;
     document.getElementById('lowStockCount').textContent = lowCount;
     const categories = [...new Set(items.map(i => i.category).filter(Boolean))];
@@ -528,9 +544,9 @@ function updateSummary(items) {
 function buildCategoryTabs(items) {
     const categories = [...new Set(items.map(i => i.category).filter(Boolean))];
     const tabsDiv = document.getElementById('categoryTabs');
-    tabsDiv.innerHTML = '<button class="tab-btn active" onclick="filterByCategory(\'all\', this)">الكل</button>';
+    tabsDiv.innerHTML = `<button class="tab-btn active" onclick="filterByCategory('all', this)">${T.all}</button>`;
     categories.forEach(cat => {
-        tabsDiv.innerHTML += `<button class="tab-btn" onclick="filterByCategory('${cat}', this)">${cat}</button>`;
+        tabsDiv.innerHTML += `<button class="tab-btn" onclick="filterByCategory('${cat}', this)">${catLabel(cat)}</button>`;
     });
 }
 
@@ -565,7 +581,7 @@ function applyFilters() {
 function addItem() {
     const name = document.getElementById('newItemName').value.trim();
     const category = document.getElementById('newItemCategory').value.trim();
-    if (!name) { alert('اسم الصنف مطلوب'); return; }
+    if (!name) { alert(T.item_name_required); return; }
 
     fetch('/api/stock/item', {
         method: 'POST',
@@ -587,19 +603,20 @@ function addItem() {
             closeModal('addItemModal');
             loadItems();
             // Clear form
-            ['newItemName','newItemCategory','newItemQty','newItemMin','newItemCost','newItemLocation','newItemNotes']
+            ['newItemName','newItemQty','newItemMin','newItemCost','newItemLocation','newItemNotes']
                 .forEach(id => document.getElementById(id).value = '');
         } else {
-            alert('خطأ: ' + (data.error || 'Unknown error'));
+            alert(T.error_saving + ': ' + (data.error || ''));
         }
     })
-    .catch(err => alert('خطأ في الاتصال: ' + err));
+    .catch(err => alert(T.error_saving + ': ' + err));
 }
 
 // ── ADJUST STOCK ──
-function openAdjust(id, name) {
+function openAdjust(id) {
+    const item = allItems.find(i => i.id === id) || {};
     document.getElementById('adjustItemId').value = id;
-    document.getElementById('adjustTitle').textContent = 'تعديل كمية: ' + name;
+    document.getElementById('adjustTitle').textContent = T.adjust_stock + ': ' + (item.product_name || '');
     document.getElementById('adjustQty').value = 1;
     document.getElementById('adjustNotes').value = '';
     showModal('adjustModal');
@@ -611,7 +628,7 @@ function submitAdjust() {
     const qty = parseFloat(document.getElementById('adjustQty').value);
     const notes = document.getElementById('adjustNotes').value;
 
-    if (!qty || qty < 0) { alert('الكمية يجب ان تكون اكبر من صفر'); return; }
+    if (isNaN(qty) || qty < 0 || (qty === 0 && type !== 'set')) { alert(T.quantity_positive); return; }
 
     fetch('/api/stock/adjust', {
         method: 'POST',
@@ -625,10 +642,10 @@ function submitAdjust() {
             loadItems();
             loadMovements();
         } else {
-            alert('خطأ: ' + (data.error || 'Unknown error'));
+            alert(T.error_saving + ': ' + (data.error || ''));
         }
     })
-    .catch(err => alert('خطأ: ' + err));
+    .catch(err => alert(T.error_saving + ': ' + err));
 }
 
 // ── EDIT ITEM ──
@@ -637,8 +654,8 @@ function openEdit(id) {
     if (!item) return;
     document.getElementById('editItemId').value = id;
     document.getElementById('editItemName').value = item.product_name || '';
-    document.getElementById('editItemCategory').value = item.category || '';
-    document.getElementById('editItemUnit').value = item.unit || 'قطعة';
+    document.getElementById('editItemCategory').value = item.category || 'other';
+    document.getElementById('editItemUnit').value = item.unit || 'pcs';
     document.getElementById('editItemMin').value = item.min_level || 0;
     document.getElementById('editItemCost').value = item.unit_cost || 0;
     document.getElementById('editItemLocation').value = item.location || '';
@@ -665,23 +682,26 @@ function submitEdit() {
             closeModal('editItemModal');
             loadItems();
         } else {
-            alert('خطأ: ' + (data.error || 'Unknown'));
+            alert(T.error_saving + ': ' + (data.error || ''));
         }
-    });
+    })
+    .catch(err => alert(T.error_saving + ': ' + err));
 }
 
 // ── DELETE ITEM ──
-function deleteItem(id, name) {
-    if (!confirm('هل انت متاكد من حذف: ' + name + '?')) return;
+function deleteItem(id) {
+    const item = allItems.find(i => i.id === id) || {};
+    if (!confirm(T.confirm_delete_item.replace('{name}', item.product_name || ''))) return;
     fetch(`/api/stock/item/${id}`, { method: 'DELETE' })
     .then(r => r.json())
     .then(data => {
         if (data.success) {
             loadItems();
         } else {
-            alert('خطأ: ' + (data.error || 'Unknown'));
+            alert(T.delete_failed + ': ' + (data.error || ''));
         }
-    });
+    })
+    .catch(err => alert(T.delete_failed + ': ' + err));
 }
 
 // ── MOVEMENTS ──
@@ -694,7 +714,7 @@ function loadMovements() {
         const tbody = document.getElementById('movementsBody');
         const movements = data.movements || [];
         if (!movements.length) {
-            tbody.innerHTML = '<tr><td colspan="8" class="empty-state">لا توجد حركات في هذه الفترة</td></tr>';
+            tbody.innerHTML = `<tr><td colspan="8" class="empty-state">${T.no_movements}</td></tr>`;
             return;
         }
         tbody.innerHTML = movements.map(m => `
@@ -703,10 +723,10 @@ function loadMovements() {
                 <td>${m.product_name || '-'}</td>
                 <td>
                     <span class="badge ${m.movement_type === 'in' ? 'badge-ok' : m.movement_type === 'out' ? 'badge-low' : 'badge-high'}">
-                        ${m.movement_type === 'in' ? 'وارد' : m.movement_type === 'out' ? 'منصرف' : 'تعديل'}
+                        ${m.movement_type === 'in' ? T.stock_in : m.movement_type === 'out' ? T.stock_out : T.adjustment}
                     </span>
                 </td>
-                <td>${parseFloat(m.quantity || 0).toLocaleString()} ${m.unit || ''}</td>
+                <td>${parseFloat(m.quantity || 0).toLocaleString()} ${unitLabel(m.unit)}</td>
                 <td>${parseFloat(m.balance_before || 0).toLocaleString()}</td>
                 <td>${parseFloat(m.balance_after || 0).toLocaleString()}</td>
                 <td>${m.notes || '-'}</td>

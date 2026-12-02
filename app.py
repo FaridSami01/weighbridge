@@ -142,7 +142,7 @@ def login_required(f):
     @wraps(f)
     def wrapper(*args, **kwargs):
         if not session.get("user"):
-            flash("Please log in to access this page", "warning")
+            flash(_("please_log_in"), "warning")
             return redirect("/login")
         return f(*args, **kwargs)
     return wrapper
@@ -153,7 +153,7 @@ def admin_required(f):
         if not session.get("user"):
             return redirect("/login")
         if session.get("role") != "ADMIN":
-            flash("Access denied. Admin privileges required.", "danger")
+            flash(_("access_denied_admin"), "danger")
             return redirect("/dashboard")
         return f(*args, **kwargs)
     return wrapper
@@ -166,7 +166,7 @@ def weighbridge_operator_access(f):
             return redirect("/login")
         role = session.get("role")
         if role not in ["ADMIN", "OPERATOR"]:
-            flash("Access denied. Weighbridge access only.", "danger")
+            flash(_("access_denied_operator"), "danger")
             return redirect("/weighbridge_dashboard")
         return f(*args, **kwargs)
     return wrapper
@@ -178,263 +178,12 @@ def block_weighbridge_operator(f):
         if not session.get("user"):
             return redirect("/login")
         if session.get("role") == "OPERATOR":
-            flash("Access denied. Not available for weighbridge operators.", "danger")
+            flash(_("access_denied_operator"), "danger")
             return redirect("/weighbridge_dashboard")
         return f(*args, **kwargs)
     return wrapper
 
-# COMPLETE TRANSLATIONS
-TRANSLATIONS = {
-    "en": {
-        "mill_name": "Al Mohandes Modern Mills", "mill_name_ar": "مطاحن المهندس الحديثة",
-        "dashboard": "Dashboard", "wheat_intake": "Wheat Intake", "intake_history": "Intake History",
-        "conditioning": "Conditioning", "conditioning_history": "Conditioning History", "vendors": "Vendors",
-        "packing": "Packing", "stock": "Stock", "reports": "Reports", "admin": "Admin", "logout": "Logout",
-        "flour_sales": "Flour Sales",
-        "milling": "Milling", "enter_system": "Enter System", "login": "Login", "username": "Username",
-        "password": "Password", "add": "Add", "save": "Save", "update": "Update", "delete": "Delete",
-        "edit": "Edit", "cancel": "Cancel", "admin_panel": "Admin Panel", "manage_vendors": "Manage Vendors",
-        "manage_stock": "Manage Stock", "stock_control": "Stock Control",
-        "intake_packing_edit_note": "Intake & Packing can be edited from their respective pages",
-        "truck_number": "Truck Number", "vendor": "Vendor", "vendor_name": "Vendor Name",
-        "gross_weight": "Gross Weight", "tare_weight": "Tare Weight", "net_weight": "Net Weight",
-        "moisture": "Moisture %", "protein": "Protein %", "impurities": "Impurities %",
-        "save_intake": "Save Intake", "example_vendor_1": "Al-Nour Trading",
-        "example_vendor_2": "Delta Wheat Co.", "new_vendor": "New Vendor", "edit_vendor": "Edit Vendor",
-        "related_intake_optional": "Related Intake (Optional)", "not_linked": "Not Linked",
-        "intake": "Intake", "initial_moisture": "Initial Moisture %", "target_moisture": "Target Moisture %",
-        "added_water": "Added Water (L)", "tempering_hours": "Tempering Hours",
-        "save_conditioning_log": "Save Conditioning Log", "packing_line": "Packing Line",
-        "packing_lines": "Packing Lines", "product": "Product", "bag_size": "Bag Size (kg)",
-        "bag_count": "Bag Count", "bag_weight": "Bag Weight", "record_packing": "Record Packing",
-        "save_packing": "Save Packing", "new_packing_session": "New Packing Session",
-        "flour": "Flour", "bran": "Bran", "milling_lines": "Milling Lines",
-        "milling_line": "Milling Line", "wheat_used": "Wheat Used", "extraction_rate": "Extraction Rate",
-        "quantity": "Quantity", "from_date": "From Date", "to_date": "To Date",
-        "generate_report": "Generate Report", "date": "Date", "live_weighbridge": "Live Weighbridge",
-        "current_weight": "Current Weight", "weighbridge": "Weighbridge", "daily_capacity": "Daily Capacity",
-        "system_status": "System Status", "operational": "Operational", "tons_day": "Tons/Day",
-        "online": "Online", "offline": "Offline", "kg": "kg", "operator": "Operator",
-        "role": "Role", "created_at": "Created At",
-        # Packing production translations
-        "packing_production": "Packing Production", "live_packing_scale": "Live Packing Scale",
-        "checking": "Checking", "total_weight": "Total Weight", "bags": "bags",
-        "record_production": "Record Production", "product_type": "Product Type",
-        "select_product": "Select Product", "flour_72": "Flour 72%", "flour_82": "Flour 82%",
-        "semolina": "Semolina", "fine_bran": "Fine Bran", "coarse_bran": "Coarse Bran",
-        "auto_captured": "Auto-captured from scale", "calculated_auto": "Calculated automatically",
-        "production_line": "Production Line", "line_1": "Line 1", "line_2": "Line 2",
-        "shift": "Shift", "morning": "Morning", "evening": "Evening", "night": "Night",
-        "operator_name": "Operator Name", "notes": "Notes", "optional_notes": "Optional notes",
-        "reset": "Reset", "save_production": "Save Production",
-        # Accounting - Toll Milling
-        "accounting": "Accounting", "pricing_configuration": "Pricing Configuration",
-        "milling_fee": "Milling Fee", "coarse_bran_share": "Coarse Bran Revenue Share",
-        "coarse_bran_price": "Coarse Bran Price", "weighbridge_fee": "Weighbridge Fee (Non-customers)",
-        "save_rates": "Save Rates", "rates_saved": "Rates saved successfully!",
-        "revenue_sources": "Revenue Sources", "revenue_source": "Revenue Source",
-        "revenue_breakdown": "Revenue Breakdown", "expense_breakdown": "Expense Breakdown",
-        "monthly_trend": "Monthly Trend", "profit_analysis": "Profit Analysis",
-        "milled_today": "Milled Today", "tons": "Tons", "ton": "Ton", "weighing": "Weighing",
-        "this_month": "This Month", "add_other_revenue": "Add Other Revenue",
-        "revenue_description_placeholder": "e.g., Equipment rental, consultation fee",
-        "milling_revenue": "Milling Fee Revenue", "bran_revenue": "Coarse Bran Revenue",
-        "weighbridge_revenue": "Weighbridge Revenue", "other_revenue": "Other Revenue",
-        "labor": "Labor & Salaries", "wheat_transport": "Wheat Transportation",
-        "bags": "Flour & Bran Bags", "electricity": "Electricity", "water": "Water",
-        "maintenance": "Maintenance & Repairs", "select_category": "Select Category...",
-        "confirm_delete": "Are you sure you want to delete this expense?",
-        "rate": "Rate", "amount": "Amount", "percentage": "Percentage",
-        "category": "Category", "description": "Description", "actions": "Actions",
-        "apply": "Apply", "all": "All", "total": "Total", "add_expense": "Add Expense",
-        "print": "Print", "export_excel": "Export to Excel", "profit": "Profit",
-        "revenue": "Revenue", "expenses": "Expenses", "net_profit": "Net Profit",
-        "total_revenue": "Total Revenue", "total_expenses": "Total Expenses",
-        "filters": "Filters", "invoices": "invoices", "price": "Price",
-        "customer": "Customer", "invoice_number": "Invoice Number",
-        # Maintenance System
-        "maintenance_system": "Maintenance", "system": "System", "maintenance_schedule": "Maintenance Schedule",
-        "maintenance_history": "Maintenance History", "maintenance_logs": "Maintenance Logs",
-        "maintenance_tasks": "Maintenance Tasks", "equipment": "Equipment",
-        "equipment_registry": "Equipment Registry", "spare_parts": "Spare Parts",
-        "spare_parts_inventory": "Spare Parts Inventory", "overdue": "Overdue",
-        "due_soon": "Due Soon", "low_stock": "Low Stock", "upcoming": "Upcoming",
-        "within_7_days": "Within 7 Days", "next_30_days": "Next 30 Days",
-        "scheduled_maintenance": "Scheduled Maintenance", "add_schedule": "Add Schedule",
-        "log": "Log", "logged_successfully": "Logged Successfully",
-        "task": "Task", "task_description": "Task Description",
-        "performed_by": "Performed By", "parts_used": "Parts Used",
-        "parts_cost": "Parts Cost", "labor_hours": "Labor Hours",
-        "labor_cost": "Labor Cost", "downtime": "Downtime",
-        "minutes": "Minutes", "next_due": "Next Due",
-        "duration": "Duration", "complete": "Complete",
-        "log_type": "Log Type", "preventive": "Preventive",
-        "breakdown": "Breakdown", "inspection": "Inspection",
-        "calibration": "Calibration", "records": "Records",
-        "total_cost": "Total Cost", "total_downtime": "Total Downtime",
-        "equipment_type": "Equipment Type", "milling_line": "Milling Line",
-        "packing_line": "Packing Line", "weighbridge": "Weighbridge",
-        "motor": "Motor", "conveyor": "Conveyor",
-        "critical": "Critical", "high": "High", "medium": "Medium", "low": "Low",
-        "code": "Code", "type": "Type", "location": "Location",
-        "view_details": "View Details", "part_code": "Part Code",
-        "part_name": "Part Name", "stock": "Stock",
-        "min_stock": "Min Stock", "unit_cost": "Unit Cost",
-        "supplier": "Supplier", "add_equipment": "Add Equipment",
-        "add_part": "Add Part", "adjust_stock": "Adjust Stock",
-        "ok": "OK", "summary": "Summary", "select": "Select",
-        "days": "Days",
-        # Stock Management
-        "stock_control": "Stock Control", "total_flour": "Total Flour",
-        "total_bran": "Total Bran", "total_bags": "Total Bags",
-        "items": "Items", "products_stock": "Products Stock",
-        "stock_movements": "Stock Movements", "low_stock_alerts": "Low Stock Alerts",
-        "current_stock": "Current Stock", "product_type": "Product Type",
-        "recent_movements": "Recent Movements", "movement_type": "Movement Type",
-        "stock_in": "Stock In", "stock_out": "Stock Out",
-        "adjustment": "Adjustment", "balance": "Balance",
-        "items_running_low": "Items Running Low", "minimum_level": "Minimum Level",
-        "deficit": "Deficit", "restock": "Restock",
-        "all_stock_good": "All stock levels are good!",
-        "stock_adjusted_successfully": "Stock adjusted successfully",
-        "minimum": "Minimum", "movement": "Movement",
-        "after": "After", "before": "Before",
-        # Packing BX-3
-        "record_production": "Record Production", "reset_session": "Reset Session",
-        "bags_today": "Bags Today", "last_bag": "Last Bag",
-        "recent_bags": "Recent Bags", "no_bags_yet": "No bags completed yet",
-        "underweight": "Underweight", "overweight": "Overweight",
-        "confirm_record_production": "Save this production batch to database?",
-        "production_recorded": "Production Recorded",
-        "confirm_reset_session": "Reset bag counter for new session?",
-        "session_reset": "Session Reset Successfully"
-    },
-    "ar": {
-        "mill_name": "Al Mohandes Modern Mills", "mill_name_ar": "مطاحن المهندس الحديثة",
-        "dashboard": "لوحة التحكم", "wheat_intake": "استلام القمح", "intake_history": "سجل الاستلام",
-        "conditioning": "الترطيب", "conditioning_history": "سجل الترطيب", "vendors": "الموردين",
-        "packing": "التعبئة", "stock": "المخزون", "reports": "التقارير", "admin": "الإدارة",
-        "flour_sales": "مبيعات الدقيق",
-        "logout": "تسجيل الخروج", "milling": "الطحن", "enter_system": "دخول النظام",
-        "login": "تسجيل الدخول", "username": "اسم المستخدم", "password": "كلمة المرور",
-        "add": "إضافة", "save": "حفظ", "update": "تحديث", "delete": "حذف", "edit": "تعديل",
-        "cancel": "إلغاء", "admin_panel": "لوحة الإدارة", "manage_vendors": "إدارة الموردين",
-        "manage_stock": "إدارة المخزون", "stock_control": "التحكم في المخزون",
-        "intake_packing_edit_note": "يمكن تعديل الاستلام والتعبئة من صفحاتها الخاصة",
-        "truck_number": "رقم الشاحنة", "vendor": "المورد", "vendor_name": "اسم المورد",
-        "gross_weight": "الوزن الإجمالي", "tare_weight": "وزن الفارغ", "net_weight": "الوزن الصافي",
-        "moisture": "نسبة الرطوبة %", "protein": "نسبة البروتين %", "impurities": "نسبة الشوائب %",
-        "save_intake": "حفظ الاستلام", "example_vendor_1": "تجارة النور",
-        "example_vendor_2": "شركة قمح الدلتا", "new_vendor": "مورد جديد", "edit_vendor": "تعديل المورد",
-        "related_intake_optional": "استلام مرتبط (اختياري)", "not_linked": "غير مرتبط",
-        "intake": "استلام", "initial_moisture": "الرطوبة الأولية %", "target_moisture": "الرطوبة المستهدفة %",
-        "added_water": "الماء المضاف (لتر)", "tempering_hours": "ساعات الترطيب",
-        "save_conditioning_log": "حفظ سجل الترطيب", "packing_line": "خط التعبئة",
-        "packing_lines": "خطوط التعبئة", "product": "المنتج", "bag_size": "حجم الكيس (كجم)",
-        "bag_count": "عدد الأكياس", "bag_weight": "وزن الكيس", "record_packing": "تسجيل التعبئة",
-        "save_packing": "حفظ التعبئة", "new_packing_session": "جلسة تعبئة جديدة",
-        "flour": "دقيق", "bran": "نخالة", "milling_lines": "خطوط الطحن",
-        "milling_line": "خط الطحن", "wheat_used": "القمح المستخدم", "extraction_rate": "معدل الاستخلاص",
-        "quantity": "الكمية", "from_date": "من تاريخ", "to_date": "إلى تاريخ",
-        "generate_report": "إنشاء التقرير", "date": "التاريخ", "live_weighbridge": "الميزان المباشر",
-        "current_weight": "الوزن الحالي", "weighbridge": "الميزان", "daily_capacity": "الطاقة اليومية",
-        "system_status": "حالة النظام", "operational": "يعمل", "tons_day": "طن/يوم",
-        "online": "متصل", "offline": "غير متصل", "kg": "كجم", "operator": "المشغل",
-        "role": "الدور", "created_at": "تاريخ الإنشاء",
-        # Packing production translations (Arabic)
-        "packing_production": "إنتاج التعبئة", "live_packing_scale": "ميزان التعبئة المباشر",
-        "checking": "جاري الفحص", "total_weight": "الوزن الإجمالي", "bags": "كيس",
-        "record_production": "تسجيل الإنتاج", "product_type": "نوع المنتج",
-        "select_product": "اختر المنتج", "flour_72": "دقيق ٧٢٪", "flour_82": "دقيق ٨٢٪",
-        "semolina": "سميد", "fine_bran": "نخالة ناعمة", "coarse_bran": "نخالة خشنة",
-        "auto_captured": "يتم التقاطه تلقائياً من الميزان", "calculated_auto": "يتم حسابه تلقائياً",
-        "production_line": "خط الإنتاج", "line_1": "الخط ١", "line_2": "الخط ٢",
-        "shift": "الوردية", "morning": "صباحية", "evening": "مسائية", "night": "ليلية",
-        "operator_name": "اسم المشغل", "notes": "ملاحظات", "optional_notes": "ملاحظات اختيارية",
-        "reset": "إعادة تعيين", "save_production": "حفظ الإنتاج",
-        # Accounting - Toll Milling (Arabic)
-        "accounting": "المحاسبة", "pricing_configuration": "إعدادات التسعير",
-        "milling_fee": "رسوم الطحن", "coarse_bran_share": "حصة إيرادات النخالة الخشنة",
-        "coarse_bran_price": "سعر النخالة الخشنة", "weighbridge_fee": "رسوم الميزان (العملاء الخارجيين)",
-        "save_rates": "حفظ الأسعار", "rates_saved": "تم حفظ الأسعار بنجاح!",
-        "revenue_sources": "مصادر الإيرادات", "revenue_source": "مصدر الإيراد",
-        "revenue_breakdown": "تفصيل الإيرادات", "expense_breakdown": "تفصيل المصروفات",
-        "monthly_trend": "الاتجاه الشهري", "profit_analysis": "تحليل الأرباح",
-        "milled_today": "الطحن اليوم", "tons": "طن", "ton": "طن", "weighing": "وزنة",
-        "this_month": "هذا الشهر", "add_other_revenue": "إضافة إيراد آخر",
-        "revenue_description_placeholder": "مثال: إيجار معدات، رسوم استشارات",
-        "milling_revenue": "إيرادات رسوم الطحن", "bran_revenue": "إيرادات النخالة الخشنة",
-        "weighbridge_revenue": "إيرادات الميزان", "other_revenue": "إيرادات أخرى",
-        "labor": "العمالة والرواتب", "wheat_transport": "نقل القمح",
-        "bags": "أكياس الدقيق والنخالة", "electricity": "كهرباء", "water": "مياه",
-        "maintenance": "صيانة وإصلاحات", "select_category": "اختر الفئة...",
-        "confirm_delete": "هل أنت متأكد من حذف هذا المصروف؟",
-        "rate": "السعر", "amount": "المبلغ", "percentage": "النسبة",
-        "category": "الفئة", "description": "الوصف", "actions": "الإجراءات",
-        "apply": "تطبيق", "all": "الكل", "total": "الإجمالي", "add_expense": "إضافة مصروف",
-        "print": "طباعة", "export_excel": "تصدير إلى إكسل", "profit": "الربح",
-        "revenue": "الإيرادات", "expenses": "المصروفات", "net_profit": "صافي الربح",
-        "total_revenue": "إجمالي الإيرادات", "total_expenses": "إجمالي المصروفات",
-        "filters": "الفلاتر", "invoices": "فواتير", "price": "السعر",
-        "customer": "العميل", "invoice_number": "رقم الفاتورة",
-        # Maintenance System (Arabic)
-        "maintenance_system": "الصيانة", "system": "النظام", "maintenance_schedule": "جدول الصيانة",
-        "maintenance_history": "سجل الصيانة", "maintenance_logs": "سجلات الصيانة",
-        "maintenance_tasks": "مهام الصيانة", "equipment": "المعدات",
-        "equipment_registry": "سجل المعدات", "spare_parts": "قطع الغيار",
-        "spare_parts_inventory": "مخزون قطع الغيار", "overdue": "متأخرة",
-        "due_soon": "قريبة الموعد", "low_stock": "مخزون منخفض", "upcoming": "قادمة",
-        "within_7_days": "خلال 7 أيام", "next_30_days": "خلال 30 يوم",
-        "scheduled_maintenance": "الصيانة المجدولة", "add_schedule": "إضافة جدولة",
-        "log": "تسجيل", "logged_successfully": "تم التسجيل بنجاح",
-        "task": "المهمة", "task_description": "وصف المهمة",
-        "performed_by": "تم بواسطة", "parts_used": "القطع المستخدمة",
-        "parts_cost": "تكلفة القطع", "labor_hours": "ساعات العمل",
-        "labor_cost": "تكلفة العمالة", "downtime": "وقت التوقف",
-        "minutes": "دقيقة", "next_due": "الموعد القادم",
-        "duration": "المدة", "complete": "إكمال",
-        "log_type": "نوع السجل", "preventive": "صيانة وقائية",
-        "breakdown": "عطل", "inspection": "فحص",
-        "calibration": "معايرة", "records": "سجلات",
-        "total_cost": "التكلفة الإجمالية", "total_downtime": "إجمالي وقت التوقف",
-        "equipment_type": "نوع المعدة", "milling_line": "خط الطحن",
-        "packing_line": "خط التعبئة", "weighbridge": "الميزان",
-        "motor": "محرك", "conveyor": "سير ناقل",
-        "critical": "حرج", "high": "عالي", "medium": "متوسط", "low": "منخفض",
-        "code": "الكود", "type": "النوع", "location": "الموقع",
-        "view_details": "عرض التفاصيل", "part_code": "كود القطعة",
-        "part_name": "اسم القطعة", "stock": "المخزون",
-        "min_stock": "الحد الأدنى", "unit_cost": "تكلفة الوحدة",
-        "supplier": "المورد", "add_equipment": "إضافة معدة",
-        "add_part": "إضافة قطعة", "adjust_stock": "تعديل المخزون",
-        "ok": "جيد", "summary": "الملخص", "select": "اختر",
-        "days": "أيام",
-        # Stock Management (Arabic)
-        "stock_control": "التحكم في المخزون", "total_flour": "إجمالي الدقيق",
-        "total_bran": "إجمالي النخالة", "total_bags": "إجمالي الأكياس",
-        "items": "عنصر", "products_stock": "مخزون المنتجات",
-        "stock_movements": "حركة المخزون", "low_stock_alerts": "تنبيهات نفاد المخزون",
-        "current_stock": "المخزون الحالي", "product_type": "نوع المنتج",
-        "recent_movements": "الحركات الأخيرة", "movement_type": "نوع الحركة",
-        "stock_in": "إدخال", "stock_out": "إخراج",
-        "adjustment": "تعديل", "balance": "الرصيد",
-        "items_running_low": "أصناف قاربت على النفاد", "minimum_level": "الحد الأدنى",
-        "deficit": "العجز", "restock": "إعادة تخزين",
-        "all_stock_good": "جميع مستويات المخزون جيدة!",
-        "stock_adjusted_successfully": "تم تعديل المخزون بنجاح",
-        "minimum": "الحد الأدنى", "movement": "حركة",
-        "after": "بعد", "before": "قبل",
-        # Packing BX-3 (Arabic)
-        "record_production": "تسجيل الإنتاج", "reset_session": "إعادة تعيين الجلسة",
-        "bags_today": "الأكياس اليوم", "last_bag": "آخر كيس",
-        "recent_bags": "الأكياس الأخيرة", "no_bags_yet": "لم يتم إكمال أي أكياس بعد",
-        "underweight": "وزن ناقص", "overweight": "وزن زائد",
-        "confirm_record_production": "حفظ هذه الدفعة الإنتاجية في قاعدة البيانات؟",
-        "production_recorded": "تم تسجيل الإنتاج",
-        "confirm_reset_session": "إعادة تعيين عداد الأكياس لجلسة جديدة؟",
-        "session_reset": "تم إعادة تعيين الجلسة بنجاح"
-    }
-}
+from translations import TRANSLATIONS
 
 @app.context_processor
 def inject_lang():
@@ -445,6 +194,11 @@ def get_translations():
     """Helper function to get translations dictionary"""
     lang = session.get("lang", "en")
     return TRANSLATIONS.get(lang, TRANSLATIONS["en"])
+
+
+def _(key):
+    """Text for `key` in the current user's language."""
+    return get_translations()[key]
 
 @app.route("/lang/<code>")
 def change_lang(code):
@@ -777,14 +531,14 @@ def intake():
                 intake_id = cur.lastrowid
                 conn.commit()
             
-            flash("First weighing saved successfully! Vehicle can leave.", "success")
+            flash(_("first_weighing_saved"), "success")
             return redirect("/intake/history")
             
         except Exception as e:
             print(f"Intake error: {e}")
             import traceback
             traceback.print_exc()
-            flash(f"Error saving intake: {str(e)}", "danger")
+            flash(f"{_('error_saving')}: {e}", "danger")
     
     # GET request - show form
     try:
@@ -830,7 +584,7 @@ def second_weighing():
                 result = cursor.fetchone()
                 
                 if not result:
-                    flash('Intake entry not found', 'danger')
+                    flash(_('intake_not_found'), 'danger')
                     return redirect('/second_weighing')
                 
                 first_weight = float(result['first_weight'] or 0)
@@ -840,10 +594,16 @@ def second_weighing():
                 total_weight = num_bags * bag_weight             # اجمالي الوزن = Bags × Weight
                 difference = abs(code_weight - total_weight)      # كود = difference
 
-                # net_weight is a generated column (DB computes it) - don't write to it
+                # net_weight is generated as gross_weight - tare_weight, so store the
+                # heavier reading as gross and the lighter as tare (works for both
+                # incoming and outgoing trucks); net then equals code_weight.
+                gross_weight = round(max(first_weight, second_weight))
+                tare_weight = round(min(first_weight, second_weight))
                 cursor.execute("""
                     UPDATE intake
-                    SET second_weight = %s,
+                    SET gross_weight = %s,
+                        tare_weight = %s,
+                        second_weight = %s,
                         num_bags = %s,
                         bag_weight = %s,
                         code_weight = %s,
@@ -853,6 +613,8 @@ def second_weighing():
                         load_type = %s
                     WHERE id = %s
                 """, (
+                    gross_weight,
+                    tare_weight,
                     second_weight,
                     num_bags,
                     bag_weight,
@@ -866,14 +628,14 @@ def second_weighing():
                 
                 conn.commit()
             
-            flash('تم حفظ الوزنة الثانية بنجاح!', 'success')
+            flash(_('second_weighing_saved'), 'success')
             return redirect('/intake/history')  # Redirect to history to see the completed entry
             
         except Exception as e:
             print(f"Error saving second weighing: {e}")
             import traceback
             traceback.print_exc()
-            flash(f'خطأ في الحفظ: {str(e)}', 'danger')
+            flash(f"{_('error_saving')}: {e}", 'danger')
             return redirect('/second_weighing')
     
     # GET - Show form with pending entries
@@ -973,7 +735,7 @@ def generate_weighing_receipt(intake_id):
             data = cursor.fetchone()
             
             if not data:
-                flash('Receipt not found', 'danger')
+                flash(_('receipt_not_found'), 'danger')
                 return redirect('/second_weighing')
         
         # Create PDF in memory
@@ -1400,7 +1162,7 @@ def login():
         pw = request.form.get("password", "")
         
         if not user or not pw:
-            return render_template("login.html", error="Username and password required")
+            return render_template("login.html", error=_("login_required_fields"))
         
         try:
             with get_db() as conn:
@@ -1438,11 +1200,11 @@ def login():
                         else:
                             return redirect("/dashboard")
                 
-                return render_template("login.html", error="Invalid credentials")
+                return render_template("login.html", error=_("invalid_credentials"))
                 
         except Exception as e:
             print(f"Login error: {e}")
-            return render_template("login.html", error="Login failed")
+            return render_template("login.html", error=_("login_failed"))
     
     return render_template("login.html")
 
@@ -1483,7 +1245,15 @@ def dashboard():
 @login_required
 def weighbridge_dashboard():
     """Simplified dashboard for weighbridge operators - only intake access"""
-    return render_template("weighbridge_dashboard.html")
+    latest_id = None
+    try:
+        with get_db() as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT MAX(id) FROM intake")
+            latest_id = cur.fetchone()[0]
+    except Exception as e:
+        print(f"Weighbridge dashboard error: {e}")
+    return render_template("weighbridge_dashboard.html", latest_id=latest_id)
 
 @app.route("/api/weighbridge")
 @login_required
@@ -1601,11 +1371,11 @@ def conditioning():
                           (intake_id, initial, target, water, hours, session.get("user")))
                 conn.commit()
             
-            flash("Conditioning logged!", "success")
+            flash(_("conditioning_saved"), "success")
             return redirect("/conditioning/history")
         except Exception as e:
             print(f"Conditioning error: {e}")
-            return render_template("conditioning.html", intakes=[], error="Error saving")
+            return render_template("conditioning.html", intakes=[], error=_("error_saving"))
     
     try:
         with get_db() as conn:
@@ -1646,9 +1416,9 @@ def vendors():
                 cur.execute("INSERT INTO vendors (name, phone, notes) VALUES (%s, %s, %s)", 
                           (name, phone, notes))
                 conn.commit()
-            flash("Vendor added!", "success")
+            flash(_("vendor_added"), "success")
         except Exception as e:
-            flash("Error adding vendor", "danger")
+            flash(_("vendor_add_error"), "danger")
     
     try:
         with get_db() as conn:
@@ -1760,7 +1530,7 @@ def edit_vendor(vendor_id):
         notes = request.form.get("notes", "")
 
         if not name:
-            flash("اسم العميل مطلوب", "danger")
+            flash(_("vendor_name_required"), "danger")
             return redirect("/vendors")
 
         with get_db() as conn:
@@ -1770,10 +1540,10 @@ def edit_vendor(vendor_id):
                 (name, phone, notes, vendor_id)
             )
             conn.commit()
-        flash("✅ تم تحديث العميل بنجاح", "success")
+        flash(_("vendor_updated"), "success")
     except Exception as e:
         print(f"Error updating vendor: {e}")
-        flash("❌ خطأ في تحديث العميل", "danger")
+        flash(_("vendor_update_error"), "danger")
     return redirect("/vendors")
 
 
@@ -1789,15 +1559,15 @@ def delete_vendor(vendor_id):
             count = result[0] if result else 0
 
             if count > 0:
-                flash(f"❌ لا يمكن حذف العميل - لديه {count} سجل وزنة مرتبط", "danger")
+                flash(_("vendor_has_records").format(count=count), "danger")
                 return redirect("/vendors")
 
             cur.execute("DELETE FROM vendors WHERE id = %s", (vendor_id,))
             conn.commit()
-        flash("✅ تم حذف العميل بنجاح", "success")
+        flash(_("vendor_deleted"), "success")
     except Exception as e:
         print(f"Error deleting vendor: {e}")
-        flash("❌ خطأ في حذف العميل", "danger")
+        flash(_("vendor_delete_error"), "danger")
     return redirect("/vendors")
 
 
@@ -1917,7 +1687,7 @@ def api_flour_sales_add():
 
         return jsonify({"success": True, "invoice": invoice})
     except mysql.connector.IntegrityError:
-        return jsonify({"success": False, "error": "رقم الفاتورة موجود بالفعل لهذا اليوم"}), 400
+        return jsonify({"success": False, "error": _("invoice_exists")}), 400
     except Exception as e:
         print(f"Flour sales add error: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
@@ -2021,7 +1791,7 @@ def export_flour_sales():
         return jsonify({'success': False, 'error': str(e)}), 500
 
     if not invoices:
-        return jsonify({'success': False, 'error': 'No invoices to export'}), 400
+        return jsonify({'success': False, 'error': _('no_invoices_to_export')}), 400
 
     bran_kg_per_bag, bran_rate, extra_bran_rate = s["branKgPerBag"], s["branPrice"], s["extraBranRate"]
     e1l, e1v = s["e1Limit"], s["e1Val"]
@@ -2232,10 +2002,10 @@ def admin_stock():
                 # YOUR schema uses quantity_kg
                 cur.execute("UPDATE stock SET quantity_kg = %s WHERE id = %s", (qty, stock_id))
                 conn.commit()
-            flash("Stock updated!", "success")
+            flash(_("stock_adjusted_successfully"), "success")
         except Exception as e:
             print(f"Unhandled error: {e}")
-            flash("Error updating stock", "danger")
+            flash(_("stock_update_error"), "danger")
     
     try:
         with get_db() as conn:
@@ -3228,8 +2998,10 @@ def api_stock_adjust():
             elif movement_type == 'out':
                 balance_after = balance_before - quantity
                 if balance_after < 0:
-                    return jsonify({'error': 'Insufficient stock'}), 400
+                    return jsonify({'error': _('insufficient_stock')}), 400
             else:
+                # "set" from the page; the movements table stores it as 'adjustment'
+                movement_type = 'adjustment'
                 balance_after = quantity
             cursor.execute("""INSERT INTO stock_movements (product_id, movement_type, quantity, balance_before, balance_after,
                            movement_date, movement_time, notes, created_by)
@@ -3241,6 +3013,85 @@ def api_stock_adjust():
     except Exception as e:
         print(f"Error adjusting stock: {e}")
         return jsonify({'error': str(e)}), 500
+
+STOCK_CATEGORIES = ('flour', 'bran', 'bags', 'other')  # stock_products.category ENUM
+
+
+def _stock_item_fields(data):
+    name = (data.get('product_name') or '').strip()
+    category = data.get('category') if data.get('category') in STOCK_CATEGORIES else 'other'
+    return name, category, (data.get('unit') or 'pcs')[:20], float(data.get('min_level') or 0), \
+        float(data.get('unit_cost') or 0), (data.get('location') or '')[:100]
+
+
+@app.route("/api/stock/item", methods=["POST"])
+@login_required
+@block_weighbridge_operator
+def api_stock_item_add():
+    """Add a stock item (used by the Stock page's Add button)."""
+    data = request.get_json(force=True) or {}
+    name, category, unit, min_level, unit_cost, location = _stock_item_fields(data)
+    if not name:
+        return jsonify({'success': False, 'error': _('item_name_required')}), 400
+    quantity = max(float(data.get('quantity') or 0), 0)
+    try:
+        with get_db() as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM stock_products")
+            code = f"ITEM-{cur.fetchone()[0]:04d}"
+            cur.execute("""INSERT INTO stock_products
+                           (product_code, product_name, category, unit, quantity, min_level, unit_cost, location, notes)
+                           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                        (code, name, category, unit, quantity, min_level, unit_cost, location, data.get('notes') or ''))
+            conn.commit()
+            return jsonify({'success': True, 'id': cur.lastrowid})
+    except Exception as e:
+        print(f"Error adding stock item: {e}")
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route("/api/stock/item/<int:item_id>", methods=["PUT"])
+@login_required
+@block_weighbridge_operator
+def api_stock_item_edit(item_id):
+    """Edit a stock item's details. Quantity changes go through /api/stock/adjust."""
+    name, category, unit, min_level, unit_cost, location = _stock_item_fields(request.get_json(force=True) or {})
+    if not name:
+        return jsonify({'success': False, 'error': _('item_name_required')}), 400
+    try:
+        with get_db() as conn:
+            cur = conn.cursor()
+            cur.execute("""UPDATE stock_products SET product_name=%s, category=%s, unit=%s,
+                           min_level=%s, unit_cost=%s, location=%s WHERE id=%s""",
+                        (name, category, unit, min_level, unit_cost, location, item_id))
+            conn.commit()
+            if cur.rowcount == 0:
+                cur.execute("SELECT 1 FROM stock_products WHERE id=%s", (item_id,))
+                if not cur.fetchone():
+                    return jsonify({'success': False, 'error': 'Not found'}), 404
+            return jsonify({'success': True})
+    except Exception as e:
+        print(f"Error editing stock item: {e}")
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route("/api/stock/item/<int:item_id>", methods=["DELETE"])
+@login_required
+@block_weighbridge_operator
+def api_stock_item_delete(item_id):
+    """Delete a stock item (its movement history goes with it: ON DELETE CASCADE)."""
+    try:
+        with get_db() as conn:
+            cur = conn.cursor()
+            cur.execute("DELETE FROM stock_products WHERE id=%s", (item_id,))
+            conn.commit()
+            if cur.rowcount == 0:
+                return jsonify({'success': False, 'error': 'Not found'}), 404
+            return jsonify({'success': True})
+    except Exception as e:
+        print(f"Error deleting stock item: {e}")
+        return jsonify({'success': False, 'error': str(e)}), 500
+
 
 # ============================================================================
 # BX-3 PACKING SCALE ROUTES
