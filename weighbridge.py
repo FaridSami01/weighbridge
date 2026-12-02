@@ -8,6 +8,14 @@ import time
 import re
 
 class WeighbridgeReader:
+    """Reads the weighbridge on a serial port in a background thread.
+
+    The port doesn't have to be available at start-up: if the cable isn't
+    plugged in yet (or gets unplugged later), the thread keeps retrying every
+    RETRY_SECONDS and starts reading as soon as the port opens."""
+
+    RETRY_SECONDS = 3
+
     def __init__(self, port="COM4", baudrate=9600):
         self.port = port
         self.baudrate = baudrate
@@ -15,8 +23,13 @@ class WeighbridgeReader:
         self._online = False
         self.running = True
         self.ser = None
-        
-        # Open port in main thread
+        self._warned = False
+
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def _open(self):
+        """Try to open the port once. Returns True on success."""
         try:
             self.ser = serial.Serial(
                 port=self.port,
@@ -27,25 +40,41 @@ class WeighbridgeReader:
                 timeout=1
             )
             print(f"✅ Weighbridge connected: {self.port} @ {self.baudrate} baud")
-            
-            # Set online immediately if port opens successfully
-            # Scale only sends data when weight changes, so we can't wait for data
+            # Online as soon as the port opens: the scale only sends data when the weight changes
             self._online = True
-            
+            self._warned = False
+            return True
         except Exception as e:
-            print(f"⚠️  Weighbridge error: {e}")
+            if not self._warned:  # say it once, not every retry
+                print(f"⚠️  Weighbridge error: {e} - will keep retrying every {self.RETRY_SECONDS}s")
+                self._warned = True
             self.ser = None
             self._online = False
-            return
-        
-        # Start read thread
-        self.thread = threading.Thread(target=self._read_loop, daemon=True)
-        self.thread.start()
-    
+            return False
+
+    def _close(self):
+        self._online = False
+        if self.ser:
+            try:
+                self.ser.close()
+            except Exception:
+                pass
+        self.ser = None
+
+    def _run(self):
+        """Connect (retrying while the cable is missing), read, reconnect after an unplug."""
+        while self.running:
+            if self._open():
+                self._read_loop()          # returns when the port fails / cable is pulled
+                if self.running:
+                    print(f"⚠️  Weighbridge disconnected from {self.port} - reconnecting...")
+                    self._close()
+            time.sleep(self.RETRY_SECONDS)
+
     def _read_loop(self):
-        """Read data continuously"""
+        """Read data until the port fails."""
         buffer = ""
-        
+
         while self.running and self.ser and self.ser.is_open:
             try:
                 if self.ser.in_waiting > 0:
@@ -101,12 +130,12 @@ class WeighbridgeReader:
                         buffer = buffer[-20:]  # Keep only last 20 chars
                 
                 time.sleep(0.05)
-                
+
             except Exception as e:
                 print(f"Read error: {e}")
                 self._online = False
-                break
-    
+                return
+
     def get_weight(self):
         """Get current weight"""
         return self.weight
@@ -120,11 +149,7 @@ class WeighbridgeReader:
     def stop(self):
         """Stop reader"""
         self.running = False
-        if self.ser:
-            try:
-                self.ser.close()
-            except:
-                pass
+        self._close()
 
 
 if __name__ == "__main__":
