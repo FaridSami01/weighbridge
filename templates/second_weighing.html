@@ -68,174 +68,6 @@
     .weight-value { font-size: 44px; min-width: 0; padding: 12px 20px; }
 }
 
-/* Print Styles */
-@media print {
-    /* Hide everything except print receipt */
-    .weighing-container,
-    .weighbridge-display,
-    .saved-entries,
-    .weighing-form-container,
-    .action-buttons,
-    body > div:not(#printReceipt) {
-        display: none !important;
-    }
-    
-    #printReceipt {
-        display: block !important;
-    }
-    
-    body {
-        background: white;
-        margin: 0;
-        padding: 0;
-    }
-    
-    @page {
-        size: A4;
-        margin: 10mm;
-    }
-}
-
-/* Print Receipt Layout - Hidden on screen, shown when printing */
-#printReceipt {
-    display: none; /* Hidden on screen */
-    max-width: 210mm;
-    margin: 0 auto;
-    padding: 20mm;
-    background: white;
-    font-family: inherit;
-}
-
-@media screen {
-    #printReceipt {
-        display: none !important; /* Force hidden on screen */
-    }
-}
-
-.print-header {
-    text-align: center;
-    border-bottom: 3px solid #000;
-    padding-bottom: 15px;
-    margin-bottom: 20px;
-}
-
-.print-header h1 {
-    margin: 0 0 5px 0;
-    font-size: 28px;
-    color: #000;
-}
-
-.print-header h2 {
-    margin: 0 0 10px 0;
-    font-size: 20px;
-    color: #333;
-}
-
-.print-header p {
-    margin: 0;
-    font-size: 14px;
-    color: var(--muted);
-}
-
-.print-info-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin: 20px 0;
-}
-
-.print-info-item {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px;
-    border-bottom: 1px solid var(--border);
-    font-size: 14px;
-}
-
-.print-info-label {
-    font-weight: bold;
-    color: #333;
-}
-
-.print-info-value {
-    color: #000;
-    font-weight: 600;
-}
-
-.print-weights {
-    margin: 30px 0;
-    padding: 20px;
-    background: #faf8f3;
-    border: 2px solid #000;
-    border-radius: 8px;
-}
-
-.print-weight-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 12px 0;
-    border-bottom: 1px dashed #ccc;
-    font-size: 16px;
-}
-
-.print-weight-row:last-child {
-    border-bottom: none;
-}
-
-.print-weight-label {
-    font-weight: bold;
-}
-
-.print-weight-value {
-    font-weight: 700;
-    color: #000;
-}
-
-.print-net-weight {
-    background: #000;
-    color: #fff;
-    padding: 15px;
-    margin-top: 10px;
-    border-radius: 5px;
-    text-align: center;
-    font-size: 20px;
-    font-weight: bold;
-}
-
-.print-footer {
-    margin-top: 40px;
-    padding-top: 20px;
-    border-top: 2px solid #000;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 20px;
-    text-align: center;
-}
-
-.print-signature {
-    padding: 10px;
-}
-
-.print-signature-label {
-    font-weight: bold;
-    margin-bottom: 30px;
-    display: block;
-}
-
-.print-signature-line {
-    border-top: 1px solid #000;
-    margin-top: 40px;
-    padding-top: 5px;
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.print-datetime {
-    text-align: left;
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 20px;
-}
 </style>
 
 <div class="weighing-container">
@@ -366,150 +198,13 @@
                 <div class="action-buttons">
                     <button type="button" class="btn btn-gold" id="captureBtn" onclick="captureSecondWeight()">⚖️ {{ t.capture_weight }}</button>
                     <button type="submit" class="btn btn-primary">💾 {{ t.save }}</button>
-                    <button type="button" class="btn btn-success" onclick="printReceipt()">🖨️ {{ t.print }}</button>
+                    <button type="submit" class="btn btn-success" name="print" value="1">🖨️ {{ t.save_and_print }}</button>
                     <button type="button" class="btn btn-light" onclick="clearForm()">🗑️ {{ t.clear_form }}</button>
                 </div>
             </div>
         </form>
     </div>
 </div>
-
-<!-- Print Receipt (Hidden, only visible when printing) -->
-
-
-<!-- Print Receipt - Hidden on screen, visible only when printing -->
-<div id="printReceipt">
-    <div style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif; direction: rtl;">
-        <!-- Header -->
-        <div style="text-align: center; border-bottom: 3px solid #000; padding-bottom: 20px; margin-bottom: 30px;">
-            <h1 style="margin: 0 0 10px 0; font-size: 28px;">مطاحن المهندس الحديثة</h1>
-            <h2 style="margin: 0 0 10px 0; font-size: 22px;">Al Mohandes Modern Mills</h2>
-            <p style="margin: 0; font-size: 16px;">إيصال الوزن / Weighing Receipt</p>
-            <p style="margin: 10px 0 0 0; font-weight: bold;">رقم: <span id="print_receipt_id"></span></p>
-        </div>
-
-        <!-- Client Information -->
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
-            <tr style="background: #f5f5f5;">
-                <td colspan="2" style="padding: 10px; font-size: 18px; font-weight: bold; border: 1px solid #000;">
-                    بيانات العميل
-                </td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd; width: 40%;">اسم العميل:</td>
-                <td style="padding: 10px; border: 1px solid #ddd;" id="print_vendor_name"></td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd;">رقم السيارة:</td>
-                <td style="padding: 10px; border: 1px solid #ddd;" id="print_truck_number"></td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd;">رقم المقطورة:</td>
-                <td style="padding: 10px; border: 1px solid #ddd;" id="print_trailer_number"></td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd;">المحافظة:</td>
-                <td style="padding: 10px; border: 1px solid #ddd;" id="print_governorate"></td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd;">الحمولة:</td>
-                <td style="padding: 10px; border: 1px solid #ddd;" id="print_load_type"></td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd;">عدد الأشولة:</td>
-                <td style="padding: 10px; border: 1px solid #ddd;" id="print_num_bags"></td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd;">وزن الشوال:</td>
-                <td style="padding: 10px; border: 1px solid #ddd;" id="print_bag_weight"></td>
-            </tr>
-        </table>
-
-        <!-- Weight Information -->
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
-            <tr style="background: #f5f5f5;">
-                <td colspan="2" style="padding: 10px; font-size: 18px; font-weight: bold; border: 1px solid #000;">
-                    تفاصيل الوزن
-                </td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd; width: 40%;">الوزنة الأولى:</td>
-                <td style="padding: 10px; border: 1px solid #ddd; font-size: 16px; font-weight: bold;" id="print_first_weight"></td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd;">التاريخ والوقت:</td>
-                <td style="padding: 10px; border: 1px solid #ddd;" id="print_first_datetime"></td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd;">الوزنة الثانية:</td>
-                <td style="padding: 10px; border: 1px solid #ddd; font-size: 16px; font-weight: bold;" id="print_second_weight"></td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd;">التاريخ والوقت:</td>
-                <td style="padding: 10px; border: 1px solid #ddd;" id="print_second_datetime"></td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd;">اجمالي الوزن:</td>
-                <td style="padding: 10px; border: 1px solid #ddd; font-size: 16px; font-weight: bold;" id="print_total_weight"></td>
-            </tr>
-            <tr>
-                <td style="padding: 10px; font-weight: bold; border: 1px solid #ddd;">كود الوزن:</td>
-                <td style="padding: 10px; border: 1px solid #ddd; font-size: 16px; font-weight: bold;" id="print_code_weight"></td>
-            </tr>
-            <tr style="background: #e3f2fd;">
-                <td style="padding: 15px; font-size: 18px; font-weight: bold; border: 2px solid #000;">الصافي:</td>
-                <td style="padding: 15px; font-size: 20px; font-weight: bold; border: 2px solid #000;" id="print_net_weight"></td>
-            </tr>
-        </table>
-
-        <!-- Signatures -->
-        <table style="width: 100%; margin-top: 50px;">
-            <tr>
-                <td style="text-align: center; width: 33%;">
-                    <div style="margin-bottom: 50px; font-weight: bold;">موظف الاستلام</div>
-                    <div style="border-top: 1px solid #000; padding-top: 5px;">التوقيع</div>
-                </td>
-                <td style="text-align: center; width: 33%;">
-                    <div style="margin-bottom: 50px; font-weight: bold;">المستلم</div>
-                    <div style="border-top: 1px solid #000; padding-top: 5px;" id="print_receiver"></div>
-                </td>
-                <td style="text-align: center; width: 33%;">
-                    <div style="margin-bottom: 50px; font-weight: bold;">الختم الرسمي</div>
-                    <div style="border: 1px solid #000; height: 50px; width: 80px; margin: 0 auto;"></div>
-                </td>
-            </tr>
-        </table>
-
-        <!-- Footer -->
-        <div style="margin-top: 30px; text-align: center; font-size: 12px; color: #666;">
-            طبع في: <span id="print_datetime"></span>
-        </div>
-    </div>
-</div>
-
-<style>
-/* Hide everything except print receipt when printing */
-@media print {
-    /* Hide everything */
-    body > * {
-        display: none !important;
-    }
-    
-    /* Show only print receipt */
-    #printReceipt {
-        display: block !important;
-        visibility: visible !important;
-        position: static !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 20px !important;
-    }
-    
-    #printReceipt * {
-        visibility: visible !important;
-    }
-}
-</style>
 
 <script>
 let currentWeight = 0;
@@ -624,67 +319,6 @@ function fillFormWithData(data) {
     calculateWeights();
 }
 
-// Print Receipt with actual Arabic text
-function printReceipt() {
-    // Get current form values
-    const intakeId = document.getElementById('intake_id')?.value || '';
-    const vendorName = document.getElementById('vendor_name')?.value || '';
-    const truckNumber = document.getElementById('truck')?.value || '';
-    const trailerNumber = document.getElementById('trailer_number')?.value || '';
-    const governorate = document.getElementById('governorate')?.value || '';
-    const loadType = document.getElementById('load_type')?.value || '';
-    const numBags = document.getElementById('num_bags')?.value || '0';
-    const bagWeight = document.getElementById('bag_weight')?.value || '0';
-    const firstWeight = document.getElementById('first_weight')?.value || '0';
-    const secondWeight = document.getElementById('second_weight')?.value || '0';
-    const totalWeight = document.getElementById('total_weight')?.value || '0';
-    const codeWeight = document.getElementById('code_weight')?.value || '0';
-    const netWeight = document.getElementById('net_weight_display')?.value || '0';
-    const receiverName = document.getElementById('receiver_name')?.value || '';
-    
-    // Get first weighing date from hidden field (if available)
-    const firstDateTime = document.getElementById('first_datetime_hidden')?.value;
-    
-    // Populate print receipt
-    document.getElementById('print_receipt_id').textContent = intakeId || '-';
-    document.getElementById('print_vendor_name').textContent = vendorName || '-';
-    document.getElementById('print_truck_number').textContent = truckNumber || '-';
-    document.getElementById('print_trailer_number').textContent = trailerNumber || '-';
-    document.getElementById('print_governorate').textContent = governorate || '-';
-    document.getElementById('print_load_type').textContent = loadType || '-';
-    document.getElementById('print_num_bags').textContent = numBags || '0';
-    document.getElementById('print_bag_weight').textContent = (bagWeight || '0') + ' كجم';
-    
-    // Weight details
-    document.getElementById('print_first_weight').textContent = (firstWeight || '0') + ' كجم';
-    document.getElementById('print_second_weight').textContent = (secondWeight || '0') + ' كجم';
-    document.getElementById('print_total_weight').textContent = (totalWeight || '0') + ' كجم';
-    document.getElementById('print_code_weight').textContent = (codeWeight || '0') + ' كجم';
-    document.getElementById('print_net_weight').textContent = (netWeight || '0') + ' كجم';
-    
-    // Receiver
-    document.getElementById('print_receiver').textContent = receiverName || 'التوقيع';
-    
-    // Date/Time
-    const now = new Date();
-    const dateTimeStr = now.toLocaleDateString('ar-EG', {day: '2-digit', month: '2-digit', year: 'numeric'}) + 
-                       ' ' + now.toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'});
-    
-    // First weighing date/time (if available from loaded data)
-    if (firstDateTime) {
-        document.getElementById('print_first_datetime').textContent = firstDateTime;
-    } else {
-        document.getElementById('print_first_datetime').textContent = 'التاريخ والوقت غير متاح';
-    }
-    
-    // Second weighing is now
-    document.getElementById('print_second_datetime').textContent = dateTimeStr;
-    document.getElementById('print_datetime').textContent = dateTimeStr;
-    
-    // Trigger print
-    window.print();
-}
-
 // Clear form
 function clearForm() {
     if (confirm(T.confirm_clear_form)) {
@@ -713,7 +347,12 @@ document.getElementById("secondWeighingForm").addEventListener("submit", functio
         return false;
     }
     
-    // Submit form
+    // keep "Save & print" when re-submitting (form.submit() drops the clicked button)
+    if (e.submitter && e.submitter.name === 'print') {
+        const h = document.createElement('input');
+        h.type = 'hidden'; h.name = 'print'; h.value = '1';
+        this.appendChild(h);
+    }
     this.submit();
 });
 

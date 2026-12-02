@@ -169,7 +169,7 @@
             <div class="action-desc">{{ t.wb_action_history }}</div>
         </a>
 
-        <a href="/print-weighbridge/{{ latest_id or 0 }}" class="action-card">
+        <a href="/print-weighbridge/{{ latest_id or 0 }}?autoprint=1&back=/weighbridge_dashboard" class="action-card">
             <div class="action-icon">🖨️</div>
             <div class="action-title">{{ t.print_ticket }}</div>
             <div class="action-desc">{{ t.wb_action_print }}</div>

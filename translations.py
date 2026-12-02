@@ -619,3 +619,10 @@ for _k, (_en, _ar) in _PAIRS.items():
     assert _k not in TRANSLATIONS["en"], f"duplicate translation key: {_k}"
     TRANSLATIONS["en"][_k] = _en
     TRANSLATIONS["ar"][_k] = _ar
+_PAIRS = {
+    "save_and_print": ("Save & print", "حفظ وطباعة"),
+}
+for _k, (_en, _ar) in _PAIRS.items():
+    assert _k not in TRANSLATIONS["en"], f"duplicate translation key: {_k}"
+    TRANSLATIONS["en"][_k] = _en
+    TRANSLATIONS["ar"][_k] = _ar
