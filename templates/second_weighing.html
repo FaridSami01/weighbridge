@@ -261,7 +261,7 @@
             <option value="">{{ t.select_pending_weighing }}</option>
             {% for entry in recent_intakes %}
             <option value="{{ entry.id }}">
-                #{{ entry.id }} · {{ entry.date }} · 🚛 {{ entry.truck }}{% if entry.trailer_number %} + {{ entry.trailer_number }}{% endif %} · {{ entry.vendor_name or '-' }} · {{ entry.first_weight }} {{ t.kg }}
+                {{ '🧪 ' ~ t.test_badge ~ ' · ' if entry.is_test }}#{{ entry.id }} · {{ entry.date }} · 🚛 {{ entry.truck }}{% if entry.trailer_number %} + {{ entry.trailer_number }}{% endif %} · {{ entry.vendor_name or '-' }} · {{ entry.first_weight }} {{ t.kg }}
             </option>
             {% endfor %}
         </select>

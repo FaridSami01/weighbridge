@@ -50,6 +50,24 @@ def get_db():
         if conn and conn.is_connected():
             conn.close()
 
+def ensure_intake_test_column():
+    """Test mode marks intakes with is_test=1. Add the column if it's missing
+    (safe to run on every start; existing rows default to 0 = real)."""
+    try:
+        with get_db() as conn:
+            cur = conn.cursor()
+            cur.execute("""SELECT COUNT(*) FROM information_schema.COLUMNS
+                           WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'intake' AND COLUMN_NAME = 'is_test'""")
+            if not cur.fetchone()[0]:
+                cur.execute("ALTER TABLE intake ADD COLUMN is_test TINYINT(1) NOT NULL DEFAULT 0")
+                conn.commit()
+                print("Added intake.is_test column")
+    except Exception as e:
+        print(f"Could not check intake.is_test column: {e}")
+
+
+ensure_intake_test_column()
+
 # WEIGHBRIDGE INTEGRATION
 try:
     from weighbridge import WeighbridgeReader
@@ -185,10 +203,34 @@ def block_weighbridge_operator(f):
 
 from translations import TRANSLATIONS
 
+def in_test_mode():
+    """Test mode is an admin-only, per-login switch (see /test-mode)."""
+    return bool(session.get("test_mode")) and session.get("role") == "ADMIN"
+
+
+@app.route("/test-mode", methods=["POST"])
+@admin_required
+def toggle_test_mode():
+    session["test_mode"] = not session.get("test_mode")
+    return redirect(request.referrer or "/dashboard")
+
+
+@app.route("/admin/test-records/delete", methods=["POST"])
+@admin_required
+def delete_test_records():
+    """Remove every intake saved in test mode."""
+    with get_db() as conn:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM intake WHERE is_test = 1")
+        conn.commit()
+        flash(_("test_records_deleted").format(count=cur.rowcount), "success")
+    return redirect("/admin")
+
+
 @app.context_processor
 def inject_lang():
     lang = session.get("lang", "en")
-    return {"lang": lang, "t": TRANSLATIONS.get(lang, TRANSLATIONS["en"])}
+    return {"lang": lang, "t": TRANSLATIONS.get(lang, TRANSLATIONS["en"]), "test_mode": in_test_mode()}
 
 def get_translations():
     """Helper function to get translations dictionary"""
@@ -497,6 +539,9 @@ def intake():
             # WEIGHT FIELDS
             gross = float(request.form.get("gross", 0))
             first_weight = float(request.form.get("first_weight", 0))
+            if gross <= 0 and not in_test_mode():
+                flash(_("capture_before_save"), "danger")
+                return redirect("/intake")
             
             with get_db() as conn:
                 cur = conn.cursor()
@@ -519,13 +564,13 @@ def intake():
                     (vendor_id, truck_number, trailer_number, wheat_type, 
                      carrier_name, driver_name, governorate, load_type,
                      fine_bran_given, gross_weight, 
-                     captured_by, captured_at) 
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+                     captured_by, captured_at, is_test) 
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW(), %s)
                 """, (
                     vendor_id, truck_number, trailer_number, wheat_type,
                     carrier_name, driver_name, governorate, load_type,
                     first_weight, gross,  # fine_bran_given is used as first_weight
-                    session.get("user")
+                    session.get("user"), 1 if in_test_mode() else 0
                 ))
                 
                 intake_id = cur.lastrowid
@@ -657,7 +702,8 @@ def second_weighing():
                     i.driver_name,
                     i.governorate,
                     i.fine_bran_given as first_weight,
-                    i.second_weight
+                    i.second_weight,
+                    i.is_test
                 FROM intake i
                 LEFT JOIN vendors v ON i.vendor_id = v.id
                 WHERE i.fine_bran_given IS NOT NULL 
@@ -1221,7 +1267,7 @@ def dashboard():
         with get_db() as conn:
             cur = conn.cursor(dictionary=True)
             # Using YOUR schema's net_weight calculated column
-            cur.execute("SELECT COUNT(*) as count, COALESCE(SUM(net_weight), 0) as total FROM intake")
+            cur.execute("SELECT COUNT(*) as count, COALESCE(SUM(net_weight), 0) as total FROM intake WHERE is_test = 0")
             intake_stats = cur.fetchone()
             cur.execute("SELECT COUNT(*) as count FROM vendors")
             vendor_stats = cur.fetchone()
@@ -1249,7 +1295,7 @@ def weighbridge_dashboard():
     try:
         with get_db() as conn:
             cur = conn.cursor()
-            cur.execute("SELECT MAX(id) FROM intake")
+            cur.execute("SELECT MAX(id) FROM intake WHERE is_test = 0")
             latest_id = cur.fetchone()[0]
     except Exception as e:
         print(f"Weighbridge dashboard error: {e}")
@@ -1302,7 +1348,8 @@ def intake_history():
                     i.net_weight,
                     i.driver_name,
                     i.governorate,
-                    i.carrier_name
+                    i.carrier_name,
+                    i.is_test
                 FROM intake i
                 LEFT JOIN vendors v ON i.vendor_id = v.id
                 ORDER BY i.captured_at DESC
@@ -1380,7 +1427,7 @@ def conditioning():
     try:
         with get_db() as conn:
             cur = conn.cursor(dictionary=True)
-            cur.execute("SELECT * FROM intake ORDER BY captured_at DESC LIMIT 50")
+            cur.execute("SELECT * FROM intake WHERE is_test = 0 ORDER BY captured_at DESC LIMIT 50")
             intakes = cur.fetchall() or []
         return render_template("conditioning.html", intakes=intakes)
     except Exception as e:
@@ -2040,7 +2087,7 @@ def api_accounting_summary():
             
             cursor.execute("""
                 SELECT COALESCE(SUM(net_weight), 0) / 1000 as milled_today
-                FROM intake WHERE DATE(captured_at) = CURDATE()
+                FROM intake WHERE DATE(captured_at) = CURDATE() AND is_test = 0
             """)
             milled_today = cursor.fetchone()['milled_today']
             
@@ -3115,7 +3162,7 @@ def api_intake_today():
                     COUNT(*) as truck_count,
                     SUM(net_weight) as total_weight
                 FROM intake
-                WHERE DATE(captured_at) = CURDATE()
+                WHERE DATE(captured_at) = CURDATE() AND is_test = 0
             """)
             result = cursor.fetchone()
             
@@ -3137,6 +3184,7 @@ def api_intake_last():
             cursor.execute("""
                 SELECT truck_number, net_weight
                 FROM intake
+                WHERE is_test = 0
                 ORDER BY captured_at DESC, id DESC
                 LIMIT 1
             """)

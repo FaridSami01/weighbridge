@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script>const T = {{ t|tojson }}; const LANG = "{{ lang }}";</script>
+    <script>const T = {{ t|tojson }}; const LANG = "{{ lang }}"; const TEST_MODE = {{ 'true' if test_mode else 'false' }};</script>
 
     <style>
         body { overflow-x: hidden; }
@@ -134,6 +134,24 @@
 
         .table-container, table { max-width: 100%; overflow-x: auto; }
 
+        /* ── TEST MODE ── */
+        .test-banner {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            background: repeating-linear-gradient(45deg, #fef3c7, #fef3c7 12px, #fde68a 12px, #fde68a 24px);
+            border: 2px dashed var(--warning); color: #78350f;
+            border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-weight: 700;
+        }
+        .test-switch button {
+            width: 100%; display: flex; align-items: center; gap: 10px;
+            background: none; border: 1px dashed rgba(255,255,255,0.25); border-radius: 8px;
+            color: rgba(255,255,255,0.78); padding: 9px 12px; margin: 2px 0; cursor: pointer; font-size: 14px;
+        }
+        .test-switch button.on { background: #fde68a; color: #78350f; border-color: #fde68a; font-weight: 700; }
+        .test-badge {
+            display: inline-block; background: #fde68a; color: #78350f; border-radius: 999px;
+            font-size: 11px; font-weight: 700; padding: 1px 8px; margin-inline-start: 6px; white-space: nowrap;
+        }
+
         #installButton {
             display: none; position: fixed; bottom: 20px; inset-inline-end: 20px;
             padding: 11px 18px; background: var(--navy-700); color: #fff;
@@ -193,6 +211,11 @@
             {% if session.get("role") == "ADMIN" %}
             <div class="nav-divider"></div>
             <a href="/admin" class="nav-admin"><span class="ico">⚙️</span>{{ t.admin }}</a>
+            <form method="POST" action="/test-mode" class="test-switch">
+                <button type="submit" class="{{ 'on' if test_mode }}">
+                    <span class="ico">🧪</span>{{ t.test_mode }}: {{ t.on if test_mode else t.off }}
+                </button>
+            </form>
             {% endif %}
         {% endif %}
 
@@ -215,6 +238,13 @@
                 {% endfor %}
             {% endif %}
         {% endwith %}
+
+        {% if test_mode %}
+        <div class="test-banner">
+            <span>🧪 {{ t.test_mode_banner }}</span>
+            <form method="POST" action="/test-mode"><button class="btn btn-light btn-sm">{{ t.turn_off }}</button></form>
+        </div>
+        {% endif %}
 
         {% block content %}{% endblock %}
     </div>

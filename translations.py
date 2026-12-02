@@ -601,3 +601,21 @@ for _k, (_en, _ar) in _PAIRS.items():
     assert _k not in TRANSLATIONS["en"], f"duplicate translation key: {_k}"
     TRANSLATIONS["en"][_k] = _en
     TRANSLATIONS["ar"][_k] = _ar
+_PAIRS = {
+    # test mode (admins)
+    "test_mode": ("Test mode", "وضع الاختبار"),
+    "on": ("On", "مفعّل"),
+    "off": ("Off", "متوقف"),
+    "turn_off": ("Turn off", "إيقاف"),
+    "test_mode_banner": ("Test mode is on: intakes you save now are marked TEST and left out of all totals.", "وضع الاختبار مفعّل: الوزنات التي تحفظها الآن تُعلَّم كاختبار ولا تدخل في أي إجماليات."),
+    "test_badge": ("TEST", "اختبار"),
+    "test_mode_zero_hint": ("Test mode: you can save with 0 kg.", "وضع الاختبار: يمكنك الحفظ بوزن 0 كجم."),
+    "test_mode_help": ("Turn test mode on from the sidebar to try weighings (0 kg allowed). Test records are marked TEST, kept out of totals, and can be removed here.", "فعّل وضع الاختبار من القائمة الجانبية لتجربة الوزن (يُسمح بوزن 0). سجلات الاختبار تُعلَّم ولا تدخل في الإجماليات، ويمكن حذفها من هنا."),
+    "delete_test_records": ("Delete all test records", "حذف كل سجلات الاختبار"),
+    "confirm_delete_test_records": ("Delete every intake saved in test mode? Real records are not affected.", "حذف كل الوزنات المحفوظة في وضع الاختبار؟ السجلات الحقيقية لن تتأثر."),
+    "test_records_deleted": ("Deleted {count} test record(s).", "تم حذف {count} سجل اختبار."),
+}
+for _k, (_en, _ar) in _PAIRS.items():
+    assert _k not in TRANSLATIONS["en"], f"duplicate translation key: {_k}"
+    TRANSLATIONS["en"][_k] = _en
+    TRANSLATIONS["ar"][_k] = _ar
