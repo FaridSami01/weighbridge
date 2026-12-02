@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+# database dumps contain real mill data - keep them out of git
+mill_backup.sql
+*_backup.sql
+*.dump

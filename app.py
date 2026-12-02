@@ -20,6 +20,11 @@ from contextlib import contextmanager
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "CHANGE_THIS_IN_PRODUCTION_" + os.urandom(24).hex())
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=bool(os.environ.get("RAILWAY_ENVIRONMENT")),
+)
 
 # DATABASE CONFIG - Matches YOUR schema
 DB_CONFIG = {
@@ -45,7 +50,6 @@ def get_db():
         if conn and conn.is_connected():
             conn.close()
 
-# WEIGHBRIDGE INTEGRATION
 # WEIGHBRIDGE INTEGRATION
 try:
     from weighbridge import WeighbridgeReader
@@ -132,8 +136,6 @@ for machine_id, machine in packing_manager.machines.items():
 
 PACKING_SCALE_AVAILABLE = True
 
-# For backwards compatibility
-bx3_scale = packing_manager  # Some routes might reference this
 
 # AUTH DECORATORS
 def login_required(f):
@@ -453,6 +455,7 @@ def change_lang(code):
 # ROUTES
 @app.route("/api/packing/pdf-range")
 @login_required
+@block_weighbridge_operator
 def generate_packing_pdf_range():
     """
     Generate PDF report for packing data over a date range
@@ -1267,7 +1270,7 @@ def get_intake_receipt(intake_id):
                     i.code_weight,
                     i.net_weight,
                     i.receiver_name,
-                    DATE_FORMAT(i.captured_at, '%%Y-%%m-%%d %%H:%%i') as captured_at
+                    DATE_FORMAT(i.captured_at, '%Y-%m-%d %H:%i') as captured_at
                 FROM intake i
                 LEFT JOIN vendors v ON i.vendor_id = v.id
                 WHERE i.id = %s
@@ -1288,6 +1291,7 @@ def get_intake_receipt(intake_id):
 # Packing scale API endpoint
 @app.route("/api/packing-scale")
 @login_required
+@block_weighbridge_operator
 def api_packing_scale():
     """Get live packing scale data - redirects to new BX-3 endpoint"""
     # Redirect to new endpoint
@@ -1298,7 +1302,6 @@ def api_packing_scale():
 @app.route("/packing")
 @login_required
 @block_weighbridge_operator
-@block_weighbridge_operator
 def packing():
     """Packing production page"""
     return render_template("packing.html")
@@ -1307,6 +1310,7 @@ def packing():
 # Save packing record
 @app.route("/api/packing", methods=["POST"])
 @login_required
+@block_weighbridge_operator
 def api_save_packing():
     """Save packing production record"""
     try:
@@ -1356,113 +1360,8 @@ def api_save_packing():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
-# Production dashboard with live stats
-@app.route("/production-dashboard")
-@login_required
-@block_weighbridge_operator
-def production_dashboard():
-    """Production dashboard with live packing stats"""
-    try:
-        with get_db() as conn:
-            cursor = conn.cursor(dictionary=True)
-            
-            # Today's production summary
-            cursor.execute("""
-                SELECT 
-                    product_type,
-                    SUM(bag_count) as total_bags,
-                    SUM(total_weight) as total_weight
-                FROM packing
-                WHERE DATE(created_at) = CURDATE()
-                GROUP BY product_type
-            """)
-            today_production = cursor.fetchall()
-            
-            # This week's production
-            cursor.execute("""
-                SELECT 
-                    DATE(created_at) as date,
-                    SUM(bag_count) as bags,
-                    SUM(total_weight) as weight
-                FROM packing
-                WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
-                GROUP BY DATE(created_at)
-                ORDER BY date DESC
-            """)
-            week_production = cursor.fetchall()
-            
-            # Production by line today
-            cursor.execute("""
-                SELECT 
-                    production_line,
-                    SUM(bag_count) as bags,
-                    SUM(total_weight) as weight
-                FROM packing
-                WHERE DATE(created_at) = CURDATE()
-                GROUP BY production_line
-            """)
-            line_production = cursor.fetchall()
-            
-            return render_template("production_dashboard.html",
-                                 today=today_production,
-                                 week=week_production,
-                                 lines=line_production)
-    
-    except Exception as e:
-        print(f"Production dashboard error: {e}")
-        return render_template("production_dashboard.html",
-                             today=[],
-                             week=[],
-                             lines=[])
 
 
-# Production reports
-@app.route("/production-report")
-@login_required
-@block_weighbridge_operator
-def production_report():
-    """Production report page"""
-    try:
-        start_date = request.args.get('start_date', datetime.now().strftime('%Y-%m-%d'))
-        end_date = request.args.get('end_date', datetime.now().strftime('%Y-%m-%d'))
-        
-        with get_db() as conn:
-            cursor = conn.cursor(dictionary=True)
-            
-            cursor.execute("""
-                SELECT 
-                    id,
-                    product_type,
-                    bag_weight,
-                    bag_count,
-                    total_weight,
-                    production_line,
-                    shift,
-                    operator,
-                    notes,
-                    created_at,
-                    created_by
-                FROM packing
-                WHERE DATE(created_at) BETWEEN %s AND %s
-                ORDER BY created_at DESC
-            """, (start_date, end_date))
-            
-            records = cursor.fetchall()
-            
-            return render_template("production_report.html",
-                                 records=records,
-                                 start_date=start_date,
-                                 end_date=end_date)
-    
-    except Exception as e:
-        print(f"Production report error: {e}")
-        return render_template("production_report.html",
-                             records=[],
-                             start_date=start_date,
-                             end_date=end_date)
-
-
-# Print weighbridge ticket
 @app.route("/print-weighbridge/<int:intake_id>")
 @login_required
 def print_weighbridge(intake_id):
@@ -1487,8 +1386,9 @@ def print_weighbridge(intake_id):
         return f"Error: {str(e)}", 500
 
 @app.route("/")
-@block_weighbridge_operator
 def front():
+    if session.get("role") == "OPERATOR":
+        return redirect("/weighbridge_dashboard")
     if session.get("user"):
         return redirect("/dashboard")
     return render_template("front.html")
@@ -1514,13 +1414,17 @@ def login():
                     stored_password = row["password_hash"]
                     
                     # If it starts with pbkdf2: it's hashed, otherwise plain text
-                    if stored_password.startswith("pbkdf2:"):
+                    if stored_password.startswith(("pbkdf2:", "scrypt:")):
                         password_valid = check_password_hash(stored_password, pw)
                     else:
                         # WARNING: Plain-text password fallback is insecure.
                         # Migrate all users to hashed passwords and remove this branch.
-                        # Use: UPDATE users SET password_hash = <hashed> WHERE username = <user>
+                        # Plain-text passwords are re-hashed automatically on the next successful login.
                         password_valid = (stored_password == pw)
+                        if password_valid:
+                            cur.execute("UPDATE users SET password_hash=%s WHERE id=%s",
+                                        (generate_password_hash(pw), row["id"]))
+                            conn.commit()
                     
                     if password_valid:
                         session["user"] = row["username"]
@@ -1549,7 +1453,6 @@ def logout():
 
 @app.route("/dashboard")
 @login_required
-@block_weighbridge_operator
 @block_weighbridge_operator
 def dashboard():
     try:
@@ -1588,9 +1491,8 @@ def api_weighbridge():
     if WEIGHBRIDGE_AVAILABLE and weighbridge:
         return jsonify({"weight": weighbridge.get_weight(), "online": weighbridge.is_online(),
                        "timestamp": datetime.now().isoformat()})
-    import random
-    return jsonify({"weight": random.randint(0, 5000) if random.random() > 0.7 else 0,
-                   "online": False, "timestamp": datetime.now().isoformat(), "demo_mode": True})
+    # No scale: report 0 so a fake weight can never be captured into an intake
+    return jsonify({"weight": 0, "online": False, "timestamp": datetime.now().isoformat(), "demo_mode": True})
 
 
 @app.route("/api/next-intake-number")
@@ -1732,7 +1634,6 @@ def conditioning_history():
 
 @app.route("/vendors", methods=["GET", "POST"])
 @login_required
-@block_weighbridge_operator
 def vendors():
     if request.method == "POST":
         try:
@@ -2139,7 +2040,7 @@ def export_flour_sales():
 
     wb = Workbook()
     ws = wb.active
-    ws.title = date_str.replace('-', '/')
+    ws.title = date_str  # '/' is invalid in Excel sheet names
     ws.sheet_view.rightToLeft = True
 
     # ── STYLES ──
@@ -2360,6 +2261,7 @@ def accounting():
 
 @app.route("/api/accounting/summary")
 @login_required
+@block_weighbridge_operator
 def api_accounting_summary():
     """Get accounting summary for dashboard cards"""
     try:
@@ -2397,6 +2299,7 @@ def api_accounting_summary():
 
 @app.route("/api/accounting/rates", methods=["GET", "POST"])
 @login_required
+@block_weighbridge_operator
 def api_accounting_rates():
     """Get or update accounting rates"""
     try:
@@ -2431,6 +2334,7 @@ def api_accounting_rates():
 
 @app.route("/api/accounting/revenue", methods=["GET", "POST"])
 @login_required
+@block_weighbridge_operator
 def api_accounting_revenue():
     """Get revenue breakdown (GET) or add other revenue (POST)"""
     if request.method == "POST":
@@ -2508,6 +2412,7 @@ def api_accounting_revenue():
 
 @app.route("/api/accounting/revenue/<int:revenue_id>", methods=["DELETE"])
 @login_required
+@block_weighbridge_operator
 def delete_revenue(revenue_id):
     """Delete a revenue entry"""
     try:
@@ -2521,6 +2426,7 @@ def delete_revenue(revenue_id):
 
 @app.route("/api/accounting/expenses", methods=["GET", "POST"])
 @login_required
+@block_weighbridge_operator
 def api_accounting_expenses():
     """Get expenses (GET) or add expense (POST)"""
     if request.method == "POST":
@@ -2570,6 +2476,7 @@ def api_accounting_expenses():
 
 @app.route("/api/accounting/expenses/<int:expense_id>", methods=["DELETE"])
 @login_required
+@block_weighbridge_operator
 def api_delete_expense(expense_id):
     """Delete expense"""
     try:
@@ -2583,6 +2490,7 @@ def api_delete_expense(expense_id):
 
 @app.route("/api/accounting/charts/revenue")
 @login_required
+@block_weighbridge_operator
 def api_charts_revenue():
     """Get revenue chart data"""
     try:
@@ -2611,6 +2519,7 @@ def api_charts_revenue():
 
 @app.route("/api/accounting/charts/expenses")
 @login_required
+@block_weighbridge_operator
 def api_charts_expenses():
     """Get expense chart data"""
     try:
@@ -2641,6 +2550,7 @@ def api_charts_expenses():
 
 @app.route("/api/accounting/charts/trend")
 @login_required
+@block_weighbridge_operator
 def api_charts_trend():
     """Get monthly trend chart data"""
     try:
@@ -2691,6 +2601,7 @@ def maintenance():
 
 @app.route("/api/maintenance/alerts")
 @login_required
+@block_weighbridge_operator
 def api_maintenance_alerts():
     """Get alert counts for dashboard"""
     try:
@@ -2754,6 +2665,7 @@ def api_maintenance_alerts():
 
 @app.route("/api/maintenance/schedule")
 @login_required
+@block_weighbridge_operator
 def api_maintenance_schedule():
     """Get maintenance schedule"""
     try:
@@ -2820,6 +2732,7 @@ def api_maintenance_schedule():
 
 @app.route("/api/maintenance/history")
 @login_required
+@block_weighbridge_operator
 def api_maintenance_history():
     """Get maintenance logs"""
     try:
@@ -2875,6 +2788,7 @@ def api_maintenance_history():
 
 @app.route("/api/maintenance/log", methods=["POST"])
 @login_required
+@block_weighbridge_operator
 def api_add_maintenance_log():
     """Add new maintenance log"""
     try:
@@ -2914,6 +2828,7 @@ def api_add_maintenance_log():
 
 @app.route("/api/maintenance/equipment")
 @login_required
+@block_weighbridge_operator
 def api_maintenance_equipment():
     """Get equipment list"""
     try:
@@ -2951,6 +2866,7 @@ def api_maintenance_equipment():
 
 @app.route("/api/maintenance/parts")
 @login_required
+@block_weighbridge_operator
 def api_maintenance_parts():
     """Get spare parts inventory"""
     try:
@@ -2983,6 +2899,7 @@ def api_maintenance_parts():
 
 @app.route("/api/maintenance/parts/<int:part_id>/adjust", methods=["POST"])
 @login_required
+@block_weighbridge_operator
 def api_adjust_part_stock(part_id):
     """Adjust spare part stock quantity"""
     try:
@@ -3009,6 +2926,7 @@ def api_adjust_part_stock(part_id):
 
 @app.route("/api/maintenance/equipment/<int:equipment_id>/details")
 @login_required
+@block_weighbridge_operator
 def api_equipment_details(equipment_id):
     """Get detailed equipment information with maintenance history"""
     try:
@@ -3061,6 +2979,7 @@ def api_equipment_details(equipment_id):
 
 @app.route("/api/maintenance/reports/summary")
 @login_required
+@block_weighbridge_operator
 def api_maintenance_summary_report():
     """Generate maintenance summary report"""
     try:
@@ -3137,6 +3056,7 @@ def api_maintenance_summary_report():
 
 @app.route("/api/accounting/charts/profit")
 @login_required
+@block_weighbridge_operator
 def api_charts_profit():
     """Get profit chart data"""
     try:
@@ -3176,6 +3096,7 @@ def api_charts_profit():
 
 @app.route("/api/accounting/export/excel")
 @login_required
+@block_weighbridge_operator
 def api_export_excel():
     """Export accounting data to Excel"""
     return jsonify({'message': 'Excel export coming soon!'})
@@ -3194,6 +3115,7 @@ def stock():
 
 @app.route("/api/stock/summary")
 @login_required
+@block_weighbridge_operator
 def api_stock_summary():
     """Get stock summary for dashboard cards"""
     try:
@@ -3214,6 +3136,7 @@ def api_stock_summary():
 
 @app.route("/api/stock")
 @login_required
+@block_weighbridge_operator
 def api_stock():
     """Get stock products"""
     try:
@@ -3235,6 +3158,7 @@ def api_stock():
 
 @app.route("/api/stock/movements")
 @login_required
+@block_weighbridge_operator
 def api_stock_movements():
     """Get stock movements history"""
     try:
@@ -3266,6 +3190,7 @@ def api_stock_movements():
 
 @app.route("/api/stock/alerts")
 @login_required
+@block_weighbridge_operator
 def api_stock_alerts():
     """Get low stock alerts"""
     try:
@@ -3282,6 +3207,7 @@ def api_stock_alerts():
 
 @app.route("/api/stock/adjust", methods=["POST"])
 @login_required
+@block_weighbridge_operator
 def api_stock_adjust():
     """Adjust stock quantity"""
     try:
@@ -3292,7 +3218,7 @@ def api_stock_adjust():
         notes = data.get('notes', '')
         with get_db() as conn:
             cursor = conn.cursor(dictionary=True)
-            cursor.execute("SELECT quantity FROM stock_products WHERE id = %s", (product_id,))
+            cursor.execute("SELECT quantity FROM stock_products WHERE id = %s FOR UPDATE", (product_id,))
             result = cursor.fetchone()
             if not result:
                 return jsonify({'error': 'Product not found'}), 404
@@ -3371,6 +3297,7 @@ def api_intake_last():
 
 @app.route("/api/packing/status")
 @login_required
+@block_weighbridge_operator
 def api_packing_status():
     """Get status from all 3 machines"""
     try:
@@ -3409,30 +3336,10 @@ def api_packing_status():
         return jsonify({'error': str(e)}), 500
 
 
-@app.route("/api/packing/stats")
-@login_required
-def api_packing_stats():
-    """Get production statistics"""
-    try:
-        if not bx3_scale:
-            return jsonify({
-                'total_bags': 0,
-                'total_weight': 0.0,
-                'average_weight': 0.0,
-                'min_weight': 0.0,
-                'max_weight': 0.0
-            })
-        
-        stats = bx3_scale.get_session_stats()
-        return jsonify(stats)
-    
-    except Exception as e:
-        print(f"Error getting packing stats: {e}")
-        return jsonify({'error': str(e)}), 500
-
 
 @app.route("/api/packing/recent")
 @login_required
+@block_weighbridge_operator
 def api_packing_recent():
     """Get recent bags from specific machine or all"""
     try:
@@ -3481,6 +3388,7 @@ def api_packing_recent():
 
 @app.route("/api/packing/reset", methods=["POST"])
 @login_required
+@block_weighbridge_operator
 def api_packing_reset():
     """Reset session counters for specific machine or all"""
     try:
@@ -3506,52 +3414,6 @@ def api_packing_reset():
         return jsonify({'error': str(e)}), 500
 
 
-@app.route("/api/packing/record", methods=["POST"])
-@login_required
-def api_packing_record():
-    """Record packing production to database"""
-    try:
-        if not bx3_scale:
-            return jsonify({'error': 'BX-3 not available'}), 503
-        
-        data = request.get_json()
-        stats = bx3_scale.get_session_stats()
-        
-        if stats['total_bags'] == 0:
-            return jsonify({'error': 'No bags to record'}), 400
-        
-        with get_db() as conn:
-            cursor = conn.cursor()
-            
-            cursor.execute("""
-                INSERT INTO packing_production
-                (production_date, product_type, bag_size, bag_count, 
-                 total_weight, shift, operator, notes)
-                VALUES (CURDATE(), %s, %s, %s, %s, %s, %s, %s)
-            """, (
-                data.get('product_type', 'Flour'),
-                data.get('bag_size', 25),
-                stats['total_bags'],
-                stats['total_weight'],
-                data.get('shift', 'Morning'),
-                session.get('username'),
-                data.get('notes', f"Auto-recorded from BX-3. Avg: {stats['average_weight']:.2f} kg")
-            ))
-            
-            conn.commit()
-        
-        # Reset session after recording
-        bx3_scale.reset_session()
-        
-        return jsonify({
-            'success': True,
-            'bags_recorded': stats['total_bags'],
-            'total_weight': stats['total_weight']
-        })
-    
-    except Exception as e:
-        print(f"Error recording packing production: {e}")
-        return jsonify({'error': str(e)}), 500
 
 @app.errorhandler(404)
 def not_found(e):
@@ -3572,6 +3434,7 @@ def internal_error(e):
 
 @app.route("/api/packing/details/<date>")
 @login_required
+@block_weighbridge_operator
 def api_packing_details(date):
     """
     Get detailed bag list for a specific date
@@ -3650,6 +3513,7 @@ def api_packing_details(date):
 
 @app.route("/api/packing/history")
 @login_required
+@block_weighbridge_operator
 def api_packing_history():
     """
     Get packing history for date range
@@ -3727,6 +3591,7 @@ def api_packing_history():
 
 @app.route("/api/packing/stats/today")
 @login_required
+@block_weighbridge_operator
 def api_packing_stats_today():
     """
     Get today's packing statistics for all machines
@@ -3781,7 +3646,7 @@ def serve_static(filename):
     return send_from_directory('static', filename)
 
 if __name__ == "__main__":
-    debug_mode = os.environ.get("FLASK_DEBUG", "True") == "True"
+    debug_mode = os.environ.get("FLASK_DEBUG", "False") == "True"
     port = int(os.environ.get("PORT", 5000))
     print("=" * 60)
     print("Al Mohandes Modern Mills - Management System")
@@ -3800,7 +3665,6 @@ if __name__ == "__main__":
             print(f"Packing Machines: None online (Manual Entry Mode)")
     
     print("=" * 60)
-    print("\n📝 Login: username='admin' password='admin123'\n")
     
     # CRITICAL: Disable reloader to prevent opening COM port twice
     # Flask's reloader starts the app twice, which causes PermissionError on COM10
