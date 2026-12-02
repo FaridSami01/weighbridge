@@ -203,6 +203,8 @@ def block_weighbridge_operator(f):
 
 from translations import TRANSLATIONS
 
+DEFAULT_LANG = "ar"  # pages open in Arabic until someone picks EN
+
 def in_test_mode():
     """Test mode is an admin-only, per-login switch (see /test-mode)."""
     return bool(session.get("test_mode")) and session.get("role") == "ADMIN"
@@ -229,12 +231,12 @@ def delete_test_records():
 
 @app.context_processor
 def inject_lang():
-    lang = session.get("lang", "en")
+    lang = session.get("lang", DEFAULT_LANG)
     return {"lang": lang, "t": TRANSLATIONS.get(lang, TRANSLATIONS["en"]), "test_mode": in_test_mode()}
 
 def get_translations():
     """Helper function to get translations dictionary"""
-    lang = session.get("lang", "en")
+    lang = session.get("lang", DEFAULT_LANG)
     return TRANSLATIONS.get(lang, TRANSLATIONS["en"])
 
 
@@ -2327,10 +2329,10 @@ def api_charts_revenue():
             data = cursor.fetchall()
             
             source_names = {
-                'milling': 'Milling Fee' if session.get('lang') != 'ar' else 'رسوم الطحن',
-                'bran': 'Coarse Bran' if session.get('lang') != 'ar' else 'النخالة الخشنة',
-                'weighbridge': 'Weighbridge' if session.get('lang') != 'ar' else 'الميزان',
-                'other': 'Other' if session.get('lang') != 'ar' else 'أخرى'
+                'milling': 'Milling Fee' if session.get('lang', DEFAULT_LANG) != 'ar' else 'رسوم الطحن',
+                'bran': 'Coarse Bran' if session.get('lang', DEFAULT_LANG) != 'ar' else 'النخالة الخشنة',
+                'weighbridge': 'Weighbridge' if session.get('lang', DEFAULT_LANG) != 'ar' else 'الميزان',
+                'other': 'Other' if session.get('lang', DEFAULT_LANG) != 'ar' else 'أخرى'
             }
             
             labels = [source_names.get(row['source_type'], row['source_type']) for row in data]
@@ -2359,12 +2361,12 @@ def api_charts_expenses():
             data = cursor.fetchall()
             
             category_names = {
-                'labor': 'Labor' if session.get('lang') != 'ar' else 'العمالة',
-                'transport': 'Transport' if session.get('lang') != 'ar' else 'النقل',
-                'bags': 'Bags' if session.get('lang') != 'ar' else 'الأكياس',
-                'electricity': 'Electricity' if session.get('lang') != 'ar' else 'الكهرباء',
-                'water': 'Water' if session.get('lang') != 'ar' else 'المياه',
-                'maintenance': 'Maintenance' if session.get('lang') != 'ar' else 'الصيانة'
+                'labor': 'Labor' if session.get('lang', DEFAULT_LANG) != 'ar' else 'العمالة',
+                'transport': 'Transport' if session.get('lang', DEFAULT_LANG) != 'ar' else 'النقل',
+                'bags': 'Bags' if session.get('lang', DEFAULT_LANG) != 'ar' else 'الأكياس',
+                'electricity': 'Electricity' if session.get('lang', DEFAULT_LANG) != 'ar' else 'الكهرباء',
+                'water': 'Water' if session.get('lang', DEFAULT_LANG) != 'ar' else 'المياه',
+                'maintenance': 'Maintenance' if session.get('lang', DEFAULT_LANG) != 'ar' else 'الصيانة'
             }
             
             labels = [category_names.get(row['category'], row['category']) for row in data]

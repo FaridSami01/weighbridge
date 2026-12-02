@@ -7,6 +7,38 @@ import threading
 import time
 import re
 
+# The scale sends frames like "+0242901D":
+#   sign, a 6-digit weight in kg (024290 = 24,290), one status digit, a letter.
+# Reading the 6-digit field keeps every digit; the old "first 3-4 digits"
+# rule cut the last digit off any weight of 10,000 kg or more (24290 -> 2429).
+FRAME = re.compile(r'([+-])\s*(\d{6})\d')
+
+
+def parse_weight(buffer):
+    """Weight (kg) from the newest complete frame in `buffer`, or None."""
+    frames = FRAME.findall(buffer)
+    if frames:
+        sign, digits = frames[-1]
+        val = int(digits)
+        if sign == '-':
+            return 0          # negative = empty scale drifting below zero
+        return val if val <= 100000 else None
+    return _legacy_parse(buffer)
+
+
+def _legacy_parse(buffer):
+    """Previous parser, only used if a frame doesn't match the format above.
+    Wrong for weights >= 10,000 kg (drops the last digit)."""
+    numbers_only = re.sub(r'[^\d]', '', buffer)
+    if len(numbers_only) < 4:
+        return None
+    stripped = numbers_only.lstrip('0')
+    if not stripped:
+        return 0
+    val = int(stripped[:4]) if len(stripped) >= 5 else int(stripped[:3])
+    return val if 0 <= val <= 100000 else None
+
+
 class WeighbridgeReader:
     def __init__(self, port="COM4", baudrate=9600):
         self.port = port
@@ -63,40 +95,12 @@ class WeighbridgeReader:
                         
                         buffer += text
                         
-                        # Try to parse from buffer immediately (don't wait for newlines)
-                        # Pattern from your scale: +0041001D where 410 is the weight
-                        # Format: +00WWWXXD where WWW=weight, XX=extra, D=letter
-                        
-                        # Extract all digits from buffer
-                        numbers_only = re.sub(r'[^\d]', '', buffer)
-                        
-                        if len(numbers_only) >= 4:
-                            try:
-                                # Remove leading zeros
-                                numbers_stripped = numbers_only.lstrip('0')
-                                
-                                if numbers_stripped:
-                                    # Take first 3-4 digits as weight
-                                    # 41001 -> 410
-                                    # 1502001 -> 1502
-                                    if len(numbers_stripped) >= 5:
-                                        val = int(numbers_stripped[:4])  # Take first 4 digits
-                                    else:
-                                        val = int(numbers_stripped[:3])  # Take first 3 digits
-                                    
-                                    # Check if reasonable weight
-                                    if 0 <= val <= 100000:
-                                        # Only update if changed significantly (avoid jitter)
-                                        if abs(val - self.weight) > 5:
-                                            self.weight = val
-                                else:
-                                    # All zeros
-                                    if self.weight != 0:
-                                        self.weight = 0
-                                    
-                            except Exception as e:
-                                pass  # Ignore parse errors
-                        
+                        val = parse_weight(buffer)
+                        if val is not None:
+                            # Only update if changed significantly (avoid jitter)
+                            if val == 0 or abs(val - self.weight) > 5:
+                                self.weight = val
+
                         # Clear buffer after parsing to avoid old data
                         buffer = buffer[-20:]  # Keep only last 20 chars
                 
