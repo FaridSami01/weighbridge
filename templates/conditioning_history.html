@@ -1,29 +1,47 @@
 {% extends "base.html" %}
 {% block content %}
+<style>
+.data-card { padding: 0; overflow-x: auto; }
+.data-table { width: 100%; font-size: 14px; }
+.data-table th { background: var(--navy-700); color: #fff; padding: 11px 12px; text-align: start; white-space: nowrap; }
+.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.data-table tbody tr:nth-child(even) td { background: #faf8f3; }
+.top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+</style>
 
-<h1>{{ t.conditioning_history }}</h1>
-<button>{{ t.add }}</button>
+<div class="top-bar">
+    <h1 class="page-title">{{ t.conditioning_history }}</h1>
+    <a href="/conditioning" class="btn btn-primary">➕ {{ t.conditioning }}</a>
+</div>
 
-<table>
-    <tr>
-        <th>{{ t.date }}</th>
-        <th>{{ t.initial_moisture }}</th>
-        <th>{{ t.target_moisture }}</th>
-        <th>{{ t.added_water }}</th>
-        <th>{{ t.tempering_hours }}</th>
-        <th>{{ t.operator }}</th>
-    </tr>
-
-    {% for r in records %}
-    <tr>
-        <td>{{ r.captured_at }}</td>
-        <td>{{ r.initial_moisture }}</td>
-        <td>{{ r.target_moisture }}</td>
-        <td>{{ r.added_water_liters }}</td>
-        <td>{{ r.tempering_hours }}</td>
-        <td>{{ r.captured_by }}</td>
-    </tr>
-    {% endfor %}
-</table>
-
+<div class="card data-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>{{ t.date }}</th>
+                <th>{{ t.intake }}</th>
+                <th>{{ t.initial_moisture }}</th>
+                <th>{{ t.target_moisture }}</th>
+                <th>{{ t.added_water }}</th>
+                <th>{{ t.tempering_hours }}</th>
+                <th>{{ t.operator }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in records %}
+            <tr>
+                <td>{{ r.captured_at.strftime('%Y-%m-%d %H:%M') if r.captured_at else '-' }}</td>
+                <td>{{ '#' ~ r.intake_id if r.intake_id else '-' }}</td>
+                <td>{{ r.initial_moisture }}</td>
+                <td>{{ r.target_moisture }}</td>
+                <td>{{ r.added_water_liters }}</td>
+                <td>{{ r.tempering_hours }}</td>
+                <td>{{ r.captured_by or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="muted" style="text-align: center; padding: 30px;">{{ t.no_records }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% endblock %}

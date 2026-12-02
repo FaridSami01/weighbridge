@@ -1,13 +1,33 @@
 {% extends "base.html" %}
 {% block content %}
+<style>
+.hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.hub a { display: block; padding: 22px; text-decoration: none; color: inherit; border-inline-start: 5px solid var(--gold-500); transition: transform .15s, box-shadow .15s; }
+.hub a:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.hub .ico { font-size: 30px; }
+.hub .ttl { font-size: 17px; font-weight: 700; color: var(--navy-800); margin-top: 8px; }
+.users { margin-top: 24px; padding: 0; overflow-x: auto; }
+.users table { width: 100%; font-size: 14px; }
+.users th { background: var(--navy-700); color: #fff; padding: 10px 12px; text-align: start; }
+.users td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+</style>
 
-<h1>{{ t.admin_panel }}</h1>
-<button>{{ t.add }}</button>
+<h1 class="page-title">{{ t.admin_panel }}</h1>
 
-<ul>
-    <li><a href="/admin/vendors">{{ t.manage_vendors }}</a></li>
-    <li><a href="/admin/stock">{{ t.manage_stock }}</a></li>
-    <li>{{ t.intake_packing_edit_note }}</li>
-</ul>
+<div class="hub">
+    <a href="/admin/vendors" class="card"><div class="ico">👥</div><div class="ttl">{{ t.manage_vendors }}</div></a>
+    <a href="/admin/stock" class="card"><div class="ico">🏬</div><div class="ttl">{{ t.manage_stock }}</div></a>
+</div>
+<p class="muted" style="margin-top: 14px;">{{ t.intake_packing_edit_note }}</p>
 
+<div class="card users">
+    <table>
+        <thead><tr><th>#</th><th>{{ t.username }}</th><th>{{ t.role }}</th></tr></thead>
+        <tbody>
+            {% for u in users %}
+            <tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.role }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% endblock %}

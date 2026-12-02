@@ -1,16 +1,26 @@
 {% extends "base.html" %}
 {% block content %}
+<style>
+.stock-list { max-width: 720px; padding: 6px 18px; }
+.stock-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.stock-row:last-child { border-bottom: none; }
+.stock-row .name { flex: 1; font-weight: 600; }
+.stock-row input { width: 140px; }
+</style>
 
-<h1>{{ t.stock_control }}</h1>
-<button>{{ t.add }}</button>
+<h1 class="page-title">{{ t.stock_control }}</h1>
 
-{% for s in stock %}
-<form method="post">
-    <input type="hidden" name="id" value="{{ s.id }}">
-    {{ s.product }}
-    <input name="quantity" value="{{ s.quantity }}">
-    <button>{{ t.update }}</button>
-</form>
-{% endfor %}
-
+<div class="card stock-list">
+    {% for s in stock %}
+    <form method="post" class="stock-row">
+        <input type="hidden" name="id" value="{{ s.id }}">
+        <span class="name">{{ s.product }}</span>
+        <input type="number" step="0.01" min="0" name="quantity" value="{{ s.quantity }}">
+        <span class="muted">{{ t.kg }}</span>
+        <button class="btn btn-primary btn-sm">{{ t.update }}</button>
+    </form>
+    {% else %}
+    <p class="muted" style="padding: 14px 0;">{{ t.no_items }}</p>
+    {% endfor %}
+</div>
 {% endblock %}

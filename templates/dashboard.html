@@ -5,15 +5,9 @@
 .dashboard-container {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 0;
 }
 
-.dashboard-title {
-    font-size: 32px;
-    font-weight: bold;
-    color: #0f172a;
-    margin-bottom: 30px;
-}
 
 .summary-grid {
     display: grid;
@@ -23,38 +17,33 @@
 }
 
 .summary-card {
-    background: white;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-    border-left: 5px solid #3b82f6;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    border-inline-start: 5px solid var(--navy-500);
 }
 
-.summary-card.weighbridge {
-    border-left-color: #8b5cf6;
-}
+.summary-card.weighbridge { border-inline-start-color: var(--navy-700); }
 
-.summary-card.packing {
-    border-left-color: #10b981;
-}
+.summary-card.packing { border-inline-start-color: var(--success); }
 
-.summary-card.production {
-    border-left-color: #f59e0b;
-}
+.summary-card.production { border-inline-start-color: var(--gold-500); }
 
 .card-header {
     font-size: 14px;
-    color: #64748b;
-    margin-bottom: 15px;
+    color: var(--muted);
+    margin-bottom: 12px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
 .card-main-value {
-    font-size: 42px;
-    font-weight: bold;
-    color: #0f172a;
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--navy-800);
     margin-bottom: 10px;
 }
 
@@ -87,18 +76,19 @@
 }
 
 .comparison-section {
-    background: white;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-    margin-bottom: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
 }
 
 .comparison-title {
     font-size: 20px;
     font-weight: bold;
-    margin-bottom: 20px;
-    color: #0f172a;
+    margin-bottom: 18px;
+    color: var(--navy-800);
 }
 
 .comparison-grid {
@@ -108,9 +98,9 @@
 }
 
 .comparison-item {
-    background: #f8fafc;
-    padding: 20px;
-    border-radius: 8px;
+    background: var(--gold-50);
+    padding: 18px;
+    border-radius: var(--radius-sm);
 }
 
 .comparison-label {
@@ -120,9 +110,9 @@
 }
 
 .comparison-value {
-    font-size: 28px;
-    font-weight: bold;
-    color: #0f172a;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--navy-800);
 }
 
 .comparison-bar {
@@ -135,7 +125,7 @@
 
 .comparison-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, #3b82f6, #10b981);
+    background: var(--grad-gold);
     transition: width 0.5s;
 }
 
@@ -144,7 +134,7 @@
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    margin-right: 8px;
+    margin-inline-end: 8px;
 }
 
 .status-online {
@@ -157,11 +147,12 @@
 }
 
 .live-data {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--grad-navy);
     color: white;
-    border-radius: 12px;
-    padding: 30px;
-    margin-bottom: 30px;
+    border-radius: var(--radius);
+    padding: 26px;
+    margin-bottom: 24px;
+    border-bottom: 4px solid var(--gold-500);
     text-align: center;
 }
 
@@ -172,19 +163,20 @@
 }
 
 .live-value {
-    font-size: 56px;
-    font-weight: bold;
+    font-size: 52px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 </style>
 
 <div class="dashboard-container">
-    <h1 class="dashboard-title">📊 {{ t.dashboard }}</h1>
+    <h1 class="page-title">{{ t.dashboard }}</h1>
 
     <!-- Live Weighbridge -->
     <div class="live-data">
         <div class="live-label">🎯 {{ t.live_weighbridge }}</div>
-        <div class="live-value" id="wbWeight">-- kg</div>
-        <div class="live-label" id="wbStatus">Connecting...</div>
+        <div class="live-value" id="wbWeight">-- {{ t.kg }}</div>
+        <div class="live-label" id="wbStatus">{{ t.checking }}…</div>
     </div>
 
     <!-- Summary Cards -->
@@ -206,23 +198,23 @@
                 <div class="packing-line">
                     <span class="packing-line-name">
                         <span class="status-indicator status-offline" id="status-bran"></span>
-                        Bran 40kg
+                        {{ t.machine_bran_40 }}
                     </span>
-                    <span class="packing-line-count" id="bags-bran">0 bags</span>
+                    <span class="packing-line-count" id="bags-bran">0 {{ t.bags }}</span>
                 </div>
                 <div class="packing-line">
                     <span class="packing-line-name">
-                        <span class="status-indicator status-offline" id="status-flour-bx3"></span>
-                        Flour 50kg (BX3)
+                        <span class="status-indicator status-offline" id="status-flour-bxf3"></span>
+                        {{ t.machine_flour_bxf3 }}
                     </span>
-                    <span class="packing-line-count" id="bags-flour-bx3">0 bags</span>
+                    <span class="packing-line-count" id="bags-flour-bxf3">0 {{ t.bags }}</span>
                 </div>
                 <div class="packing-line">
                     <span class="packing-line-name">
                         <span class="status-indicator status-offline" id="status-flour-bx30"></span>
-                        Flour 50kg (BX30)
+                        {{ t.machine_flour_bx30 }}
                     </span>
-                    <span class="packing-line-count" id="bags-flour-bx30">0 bags</span>
+                    <span class="packing-line-count" id="bags-flour-bx30">0 {{ t.bags }}</span>
                 </div>
             </div>
         </div>
@@ -231,32 +223,32 @@
         <div class="summary-card production">
             <div class="card-header">📈 {{ t.production }}</div>
             <div class="card-main-value" id="efficiency">0%</div>
-            <div class="card-subtitle">{{ t.efficiency }} | <span id="utilizationRate">0</span> TPD</div>
+            <div class="card-subtitle">{{ t.efficiency }} | <span id="utilizationRate">0</span> {{ t.tons_day }}</div>
         </div>
     </div>
 
     <!-- Comparison: Intake vs Output -->
     <div class="comparison-section">
-        <div class="comparison-title">📊 Intake vs. Output Comparison (Today)</div>
+        <div class="comparison-title">📊 {{ t.intake_vs_output }}</div>
         <div class="comparison-grid">
             <div class="comparison-item">
-                <div class="comparison-label">⚖️ Wheat Intake (Weighbridge)</div>
-                <div class="comparison-value"><span id="intakeTons">0</span> tons</div>
+                <div class="comparison-label">⚖️ {{ t.wheat_intake }}</div>
+                <div class="comparison-value"><span id="intakeTons">0</span> {{ t.tons }}</div>
                 <div class="comparison-bar">
                     <div class="comparison-bar-fill" id="intakeBar" style="width: 0%"></div>
                 </div>
             </div>
 
             <div class="comparison-item">
-                <div class="comparison-label">📦 Total Output (Packing)</div>
-                <div class="comparison-value"><span id="outputTons">0</span> tons</div>
+                <div class="comparison-label">📦 {{ t.total_output }}</div>
+                <div class="comparison-value"><span id="outputTons">0</span> {{ t.tons }}</div>
                 <div class="comparison-bar">
                     <div class="comparison-bar-fill" id="outputBar" style="width: 0%"></div>
                 </div>
             </div>
 
             <div class="comparison-item">
-                <div class="comparison-label">⚡ Conversion Rate</div>
+                <div class="comparison-label">⚡ {{ t.conversion_rate }}</div>
                 <div class="comparison-value"><span id="conversionRate">0</span>%</div>
                 <div class="comparison-bar">
                     <div class="comparison-bar-fill" id="conversionBar" style="width: 0%"></div>
@@ -270,7 +262,7 @@
         <div class="summary-card">
             <div class="card-header">🏭 {{ t.milling_lines }}</div>
             <div class="card-main-value">2</div>
-            <div class="card-subtitle">120 TPD</div>
+            <div class="card-subtitle">120 {{ t.tons_day }}</div>
         </div>
 
         <div class="summary-card">
@@ -288,7 +280,7 @@
         <div class="summary-card">
             <div class="card-header">💾 {{ t.system_status }}</div>
             <div class="card-main-value status-ok">{{ t.operational }}</div>
-            <div class="card-subtitle">MySQL Connected</div>
+            <div class="card-subtitle">{{ t.database_connected }}</div>
         </div>
     </div>
 </div>
@@ -303,12 +295,12 @@ function updateDashboard() {
     fetch("/api/weighbridge")
         .then(r => r.json())
         .then(d => {
-            document.getElementById("wbWeight").innerText = d.weight + " kg";
-            document.getElementById("wbStatus").innerText = d.online ? "● Online" : "○ Offline";
+            document.getElementById("wbWeight").innerText = d.weight + " " + T.kg;
+            document.getElementById("wbStatus").innerText = d.online ? "● " + T.online : "○ " + T.offline;
         })
         .catch(err => {
-            document.getElementById("wbWeight").innerText = "-- kg";
-            document.getElementById("wbStatus").innerText = "○ Offline";
+            document.getElementById("wbWeight").innerText = "-- " + T.kg;
+            document.getElementById("wbStatus").innerText = "○ " + T.offline;
         });
 
     // Update packing status
@@ -325,20 +317,20 @@ function updateDashboard() {
                 totalBags += bags;
                 totalWeight += weight;
                 
-                document.getElementById('bags-bran').textContent = bags + ' bags';
+                document.getElementById('bags-bran').textContent = bags + ' ' + T.bags;
                 document.getElementById('status-bran').className = 
                     'status-indicator ' + (data.bran_40kg.online ? 'status-online' : 'status-offline');
             }
 
-            if (data.flour_50kg_bx3) {
-                const bags = data.flour_50kg_bx3.bag_count || 0;
-                const weight = data.flour_50kg_bx3.total_weight || 0;
+            if (data.flour_50kg_bxf3) {
+                const bags = data.flour_50kg_bxf3.bag_count || 0;
+                const weight = data.flour_50kg_bxf3.total_weight || 0;
                 totalBags += bags;
                 totalWeight += weight;
                 
-                document.getElementById('bags-flour-bx3').textContent = bags + ' bags';
-                document.getElementById('status-flour-bx3').className = 
-                    'status-indicator ' + (data.flour_50kg_bx3.online ? 'status-online' : 'status-offline');
+                document.getElementById('bags-flour-bxf3').textContent = bags + ' ' + T.bags;
+                document.getElementById('status-flour-bxf3').className = 
+                    'status-indicator ' + (data.flour_50kg_bxf3.online ? 'status-online' : 'status-offline');
             }
 
             if (data.flour_50kg_bx30) {
@@ -347,7 +339,7 @@ function updateDashboard() {
                 totalBags += bags;
                 totalWeight += weight;
                 
-                document.getElementById('bags-flour-bx30').textContent = bags + ' bags';
+                document.getElementById('bags-flour-bx30').textContent = bags + ' ' + T.bags;
                 document.getElementById('status-flour-bx30').className = 
                     'status-indicator ' + (data.flour_50kg_bx30.online ? 'status-online' : 'status-offline');
             }

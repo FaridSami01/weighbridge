@@ -1,243 +1,171 @@
-/* ======================================
-   GLOBAL RESET
-====================================== */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: "Segoe UI", Arial, sans-serif;
+/* ==========================================================================
+   Al Mohandes Modern Mills – shared design
+   Navy + wheat gold. Every page loads this first (base.html, login.html);
+   page <style> blocks should use these variables instead of raw colours.
+   ========================================================================== */
+
+:root {
+    /* brand */
+    --navy-900: #0f1f3d;
+    --navy-800: #162c55;
+    --navy-700: #1e3c72;
+    --navy-500: #2a5298;
+    --navy-100: #e6ecf6;
+    --gold-700: #9a6f0e;
+    --gold-500: #c9971c;
+    --gold-400: #d9ad3c;
+    --gold-200: #f0d78f;
+    --gold-50:  #fbf6e7;
+
+    /* neutrals (warm, like flour) */
+    --bg:      #f6f4ef;
+    --surface: #ffffff;
+    --border:  #e6e1d6;
+    --text:    #1f2937;
+    --muted:   #6b7280;
+
+    /* status */
+    --success: #15803d;  --success-bg: #dcfce7;
+    --danger:  #b91c1c;  --danger-bg:  #fee2e2;
+    --warning: #b45309;  --warning-bg: #fef3c7;
+    --info:    #1d4ed8;  --info-bg:    #dbeafe;
+
+    --grad-navy: linear-gradient(135deg, var(--navy-800) 0%, var(--navy-500) 100%);
+    --grad-gold: linear-gradient(135deg, var(--gold-500) 0%, var(--gold-400) 100%);
+
+    --radius-sm: 8px;
+    --radius:    12px;
+    --shadow-sm: 0 1px 2px rgba(15, 31, 61, .06);
+    --shadow:    0 2px 10px rgba(15, 31, 61, .08);
+
+    --font: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
 }
 
-body {
-    background-color: #f1f5f9;
-    color: #0f172a;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ======================================
-   APP LAYOUT
-====================================== */
-.app {
-    display: flex;
-    min-height: 100vh;
-}
+html, body { font-family: var(--font); }
+body { background: var(--bg); color: var(--text); line-height: 1.5; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; }
 
-/* ======================================
-   SIDEBAR
-====================================== */
-.sidebar {
-    width: 240px;
-    background-color: #1f2d36;
-    color: #e5e7eb;
-    padding: 24px 16px;
-    position: fixed;
-    height: 100vh;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
+/* headings inherit their colour so they stay readable on dark banners */
+h1 { font-size: 26px; font-weight: 700; }
+h2 { font-size: 20px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 700; }
+body { color: var(--text); }
+.content > h1, .content > h2, .card h2, .card h3 { color: var(--navy-800); }
 
-/* Custom scrollbar for sidebar */
-.sidebar::-webkit-scrollbar {
-    width: 6px;
-}
+a { color: var(--navy-500); }
 
-.sidebar::-webkit-scrollbar-track {
-    background: #1f2d36;
+/* ── Form controls ───────────────────────────────────────────────────── */
+input[type=text], input[type=number], input[type=date], input[type=password],
+input[type=email], input[type=tel], input[type=search], input:not([type]),
+select, textarea {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    padding: 9px 12px;
+    transition: border-color .15s, box-shadow .15s;
 }
-
-.sidebar::-webkit-scrollbar-thumb {
-    background: #2b3b45;
-    border-radius: 3px;
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--gold-500);
+    box-shadow: 0 0 0 3px rgba(201, 151, 28, .18);
 }
+input[readonly] { background: var(--gold-50); }
+label { font-weight: 600; color: var(--navy-800); }
 
-.sidebar::-webkit-scrollbar-thumb:hover {
-    background: #3b4b55;
-}
-
-.brand-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: #ffffff;
-}
-
-.brand-sub {
-    font-size: 12px;
-    color: #cbd5f5;
-    margin-bottom: 24px;
-}
-
-.nav a {
-    display: block;
-    padding: 10px 12px;
-    margin-bottom: 6px;
-    color: #e5e7eb;
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 18px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    cursor: pointer;
     text-decoration: none;
-    border-radius: 6px;
+    transition: filter .15s, transform .05s;
+}
+.btn:hover  { filter: brightness(1.07); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--navy-700); color: #fff; }
+.btn-gold    { background: var(--gold-500); color: #fff; }
+.btn-success { background: var(--success);  color: #fff; }
+.btn-danger  { background: var(--danger);   color: #fff; }
+.btn-light   { background: var(--surface);  color: var(--navy-800); border-color: var(--border); }
+
+/* ── Cards, headers, tables ──────────────────────────────────────────── */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
 }
 
-.nav a:hover {
-    background-color: #2b3b45;
-}
-
-.nav-divider {
-    height: 1px;
-    background-color: #2b3b45;
-    margin: 16px 0;
-}
-
-.nav-admin {
-    color: #facc15;
-}
-
-.nav-logout {
-    color: #f87171;
-}
-
-/* ======================================
-   MAIN CONTENT
-====================================== */
-.main {
-    flex: 1;
-    background-color: #f8fafc;
-    margin-left: 240px; /* Account for fixed sidebar */
-}
-
-.content {
-    padding: 32px;
-    max-width: 1400px;
-}
-
-/* ======================================
-   FRONT PAGE (HERO)
-====================================== */
-.front-body {
-    background: url("/static/hero.jpg") no-repeat center center fixed;
-    background-size: cover;
-    height: 100vh;
-    margin: 0;
-}
-
-.front-overlay {
-    height: 100vh;
-    background: rgba(0,0,0,0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.front-box {
-    background: rgba(255,255,255,0.95);
-    padding: 50px;
-    border-radius: 8px;
-    text-align: center;
-    width: 420px;
-}
-
-/* ======================================
-   LOGIN PAGE
-====================================== */
-.login-body {
-    background: url("/static/wheat.jpg") no-repeat center center fixed;
-    background-size: cover;
-    height: 100vh;
-    margin: 0;
-}
-
-.login-overlay {
-    height: 100vh;
-    background: rgba(0,0,0,0.55);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.login-box {
-    background: #fff;
-    padding: 35px;
-    width: 360px;
-    border-radius: 6px;
-}
-
-/* ======================================
-   DASHBOARD
-====================================== */
-.dashboard-title {
+.page-title, .dashboard-title {
     font-size: 26px;
-    margin-bottom: 28px;
-    color: #0f2a44;
+    font-weight: 700;
+    color: var(--navy-800);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--gold-500);
+    display: inline-block;
 }
+/* title sitting inside a page's own dark banner */
+.page-header .page-title { color: #fff; margin: 0; padding-bottom: 6px; border-bottom-color: var(--gold-400); }
 
-.dashboard-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 24px;
+table { border-collapse: collapse; }
+
+.status-ok { color: var(--success); }
+
+/* ── Login page ──────────────────────────────────────────────────────── */
+.login-body {
+    min-height: 100vh;
+    background: url("/static/wheat.jpg") no-repeat center / cover fixed;
 }
-
-.dashboard-widget {
-    background-color: #ffffff;
-    border-radius: 10px;
-    padding: 24px;
-    border: 1px solid #e5e7eb;
+.login-overlay {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(15, 31, 61, .82), rgba(30, 60, 114, .55));
 }
-
-.widget-label {
-    font-size: 13px;
-    color: #64748b;
-    margin-bottom: 6px;
+.modern-login-box {
+    width: 100%; max-width: 380px;
+    background: var(--surface);
+    border-radius: 16px;
+    border-top: 5px solid var(--gold-500);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+    padding: 34px 30px 30px;
 }
-
-.widget-value {
+.modern-login-header { text-align: center; margin-bottom: 22px; }
+.modern-login-logo {
+    width: 64px; height: 64px; margin: 0 auto 12px;
+    border-radius: 50%;
+    background: var(--gold-50);
+    display: flex; align-items: center; justify-content: center;
     font-size: 30px;
-    font-weight: 700;
-    color: #0f2a44;
 }
-
-.widget-sub {
-    font-size: 13px;
-    color: #64748b;
-    margin-top: 6px;
+.modern-login-title { font-size: 24px; color: var(--navy-800); }
+.modern-login-subtitle { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.modern-login-error {
+    background: var(--danger-bg); color: var(--danger);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px; margin-bottom: 14px; font-size: 14px; text-align: center;
 }
-
-.status-ok {
-    color: #166534;
+.modern-input-group { position: relative; margin-bottom: 14px; }
+.modern-input-icon {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    inset-inline-start: 12px; font-size: 16px; opacity: .7;
 }
-
-/* ======================================
-   WEIGHBRIDGE WIDGET
-====================================== */
-.weighbridge-box {
-    margin-top: 24px;
-    padding: 24px;
-    background-color: #ffffff;
-    border: 2px solid #2563eb;
-    border-radius: 10px;
-    width: 320px;
+.modern-input-group .modern-input { width: 100%; padding: 12px 14px; padding-inline-start: 40px; font-size: 15px; }
+.modern-login-btn {
+    width: 100%; margin-top: 6px; padding: 12px;
+    border: none; border-radius: var(--radius-sm);
+    background: var(--grad-navy); color: #fff;
+    font-size: 16px; font-weight: 700; cursor: pointer;
 }
-
-.wb-label {
-    font-size: 14px;
-    color: #475569;
-    margin-bottom: 8px;
-}
-
-.wb-value {
-    font-size: 32px;
-    font-weight: 700;
-    color: #0f2a44;
-}
-
-/* ======================================
-   RESPONSIVE
-====================================== */
-@media (max-width: 768px) {
-    .sidebar {
-        width: 200px;
-    }
-
-    .content {
-        padding: 20px;
-    }
-
-    .hero-content h1 {
-        font-size: 30px;
-    }
-}
+.modern-login-btn:hover { filter: brightness(1.1); }
+.login-lang { text-align: center; margin-top: 16px; font-size: 13px; }
+.login-lang a { color: var(--navy-500); text-decoration: none; margin: 0 6px; }
+.btn-sm { padding: 6px 12px; font-size: 13px; }
+.muted { color: var(--muted); }

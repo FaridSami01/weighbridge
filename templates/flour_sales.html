@@ -3,7 +3,7 @@
 
 <style>
 * { box-sizing: border-box; }
-body { direction: rtl; font-family: Arial, sans-serif; }
+
 
 .page-header {
     display: flex;
@@ -11,7 +11,7 @@ body { direction: rtl; font-family: Arial, sans-serif; }
     align-items: center;
     margin-bottom: 20px;
     padding: 18px 22px;
-    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    background: var(--grad-navy);
     border-radius: 12px;
     color: white;
 }
@@ -29,10 +29,10 @@ body { direction: rtl; font-family: Arial, sans-serif; }
 .card-title {
     font-size: 15px;
     font-weight: bold;
-    color: #1e3c72;
+    color: var(--navy-700);
     margin-bottom: 15px;
     padding-bottom: 10px;
-    border-bottom: 2px solid #e5e7eb;
+    border-bottom: 2px solid var(--border);
 }
 
 .btn {
@@ -45,13 +45,13 @@ body { direction: rtl; font-family: Arial, sans-serif; }
     transition: all 0.2s;
 }
 
-.btn-primary { background: #1e3c72; color: white; }
-.btn-primary:hover { background: #2a5298; }
-.btn-success { background: #10b981; color: white; }
-.btn-success:hover { background: #059669; }
-.btn-danger  { background: #ef4444; color: white; }
-.btn-danger:hover { background: #dc2626; }
-.btn-warning { background: #f59e0b; color: white; }
+.btn-primary { background: var(--navy-700); color: white; }
+.btn-primary:hover { background: var(--navy-500); }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: var(--success); }
+.btn-danger  { background: var(--danger); color: white; }
+.btn-danger:hover { background: var(--danger); }
+.btn-warning { background: var(--gold-500); color: white; }
 .btn-warning:hover { background: #d97706; }
 .btn-sm { padding: 5px 10px; font-size: 12px; }
 
@@ -74,20 +74,20 @@ body { direction: rtl; font-family: Arial, sans-serif; }
 .form-group input, .form-group select {
     width: 100%;
     padding: 8px 10px;
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--border);
     border-radius: 8px;
     font-size: 13px;
-    font-family: Arial, sans-serif;
+    font-family: inherit;
 }
 
 .form-group input:focus, .form-group select:focus {
     outline: none;
-    border-color: #1e3c72;
+    border-color: var(--navy-700);
 }
 
 .form-group input[readonly] {
-    background: #f8fafc;
-    color: #6b7280;
+    background: #faf8f3;
+    color: var(--muted);
 }
 
 /* Summary cards */
@@ -99,15 +99,15 @@ body { direction: rtl; font-family: Arial, sans-serif; }
 }
 
 .sum-card {
-    background: #f8fafc;
+    background: #faf8f3;
     border-radius: 10px;
     padding: 14px;
     text-align: center;
-    border-top: 3px solid #1e3c72;
+    border-top: 3px solid var(--navy-700);
 }
 
-.sum-card .val { font-size: 22px; font-weight: bold; color: #1e3c72; }
-.sum-card .lbl { font-size: 11px; color: #6b7280; margin-top: 4px; }
+.sum-card .val { font-size: 22px; font-weight: bold; color: var(--navy-700); }
+.sum-card .lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
 /* Table */
 .table-wrap { overflow-x: auto; }
@@ -115,7 +115,7 @@ body { direction: rtl; font-family: Arial, sans-serif; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
 
 thead th {
-    background: #1e3c72;
+    background: var(--navy-700);
     color: white;
     padding: 9px 8px;
     text-align: center;
@@ -125,17 +125,17 @@ thead th {
 
 tbody td {
     padding: 7px 8px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #faf8f3;
     text-align: center;
 }
 
-tbody tr:hover td { background: #f8fafc; }
+tbody tr:hover td { background: #faf8f3; }
 
 tfoot td {
     padding: 9px 8px;
     font-weight: bold;
     background: #eff6ff;
-    border-top: 2px solid #1e3c72;
+    border-top: 2px solid var(--navy-700);
     text-align: center;
 }
 
@@ -153,72 +153,72 @@ tfoot td {
 
 <!-- Page Header -->
 <div class="page-header">
-    <h1 class="page-title">📋 مبيعات الدقيق اليومية</h1>
+    <h1 class="page-title">🧾 {{ t.flour_sales_daily }}</h1>
     <div style="display:flex; gap:10px; align-items:center;">
-        <input type="date" id="salesDate" style="padding:7px 10px; border-radius:8px; border:none; font-size:13px;">
-        <button class="btn btn-warning" onclick="exportExcel()">📥 تحميل Excel</button>
-        <button class="btn" style="background:rgba(255,255,255,0.2); color:white;" onclick="toggleSettings()">⚙️ الاعدادات</button>
+        <input type="date" id="salesDate">
+        <button class="btn btn-gold" onclick="exportExcel()">📥 {{ t.export_excel }}</button>
+        <button class="btn btn-light" onclick="toggleSettings()">⚙️ {{ t.settings }}</button>
     </div>
 </div>
 
 <!-- SETTINGS PANEL -->
-<div class="card" id="settingsPanel" style="display:none; border: 2px solid #1e3c72;">
-    <div class="card-title">⚙️ اعدادات الحسابات / Formula Settings</div>
+<div class="card" id="settingsPanel" style="display:none; border: 1px solid var(--gold-400);">
+    <div class="card-title">⚙️ {{ t.formula_settings }}</div>
     
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
         
         <div class="form-group">
-            <label>معامل النخالة الناعمة (كجم لكل شكارة)</label>
-            <input type="number" id="stBranKgPerBag" step="0.1" min="0" value="1.5" oninput="saveSettings(); calcRow();">
-            <small style="color:#6b7280;">الاصل: 1.5 كجم لكل شكارة</small>
+            <label>{{ t.fs_bran_kg_per_sack }}</label>
+            <input type="number" id="stBranKgPerBag" step="0.1" min="0" value="1.5" oninput="readSettingsFromForm(); calcRow();">
+            <small class="muted">{{ t.fs_default }}: 1.5</small>
         </div>
 
         <div class="form-group">
-            <label>سعر النخالة الناعمة (LE لكل شكارة)</label>
-            <input type="number" id="stBranPrice" step="0.5" min="0" value="4" oninput="saveSettings(); calcRow();">
-            <small style="color:#6b7280;">الاصل: 4 LE لكل شكارة (=B×4 في الملف الاصلي)</small>
+            <label>{{ t.fs_bran_price_per_sack }}</label>
+            <input type="number" id="stBranPrice" step="0.5" min="0" value="4" oninput="readSettingsFromForm(); calcRow();">
+            <small class="muted">{{ t.fs_default }}: 4</small>
         </div>
 
         <div class="form-group">
-            <label>سعر النخالة الاضافية (235 × ؟) / 1000</label>
-            <input type="number" id="stExtraBranRate" step="1" min="0" value="20" oninput="saveSettings(); calcRow();">
-            <small style="color:#6b7280;">الاصل: 20 (يعني 235×20/1000)</small>
+            <label>{{ t.fs_extra_bran_rate }}</label>
+            <input type="number" id="stExtraBranRate" step="1" min="0" value="20" oninput="readSettingsFromForm(); calcRow();">
+            <small class="muted">{{ t.fs_default }}: 20 (235 × 20 / 1000)</small>
         </div>
     </div>
 
     <div style="margin-top:15px;">
-        <div style="font-weight:bold; margin-bottom:10px; color:#1e3c72;">فوارغ النخالة الناعمة (LE) - حسب الكمية:</div>
+        <div style="font-weight:700; margin-bottom:10px; color:var(--navy-800);">{{ t.fs_empties_by_qty }}</div>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:10px;">
             <div class="form-group">
-                <label>اقل من <input type="number" id="stE1Limit" value="26.1" style="width:70px; display:inline; padding:3px;" oninput="saveSettings();"> كجم</label>
-                <input type="number" id="stE1Val" value="6" oninput="saveSettings(); calcRow();">
+                <label>{{ t.less_than }} <input type="number" id="stE1Limit" value="26.1" style="width:70px; display:inline; padding:3px;" oninput="readSettingsFromForm(); calcRow();"> {{ t.kg }}</label>
+                <input type="number" id="stE1Val" value="6" oninput="readSettingsFromForm(); calcRow();">
             </div>
             <div class="form-group">
-                <label>اقل من <input type="number" id="stE2Limit" value="50.1" style="width:70px; display:inline; padding:3px;" oninput="saveSettings();"> كجم</label>
-                <input type="number" id="stE2Val" value="12" oninput="saveSettings(); calcRow();">
+                <label>{{ t.less_than }} <input type="number" id="stE2Limit" value="50.1" style="width:70px; display:inline; padding:3px;" oninput="readSettingsFromForm(); calcRow();"> {{ t.kg }}</label>
+                <input type="number" id="stE2Val" value="12" oninput="readSettingsFromForm(); calcRow();">
             </div>
             <div class="form-group">
-                <label>اقل من <input type="number" id="stE3Limit" value="75.1" style="width:70px; display:inline; padding:3px;" oninput="saveSettings();"> كجم</label>
-                <input type="number" id="stE3Val" value="18" oninput="saveSettings(); calcRow();">
+                <label>{{ t.less_than }} <input type="number" id="stE3Limit" value="75.1" style="width:70px; display:inline; padding:3px;" oninput="readSettingsFromForm(); calcRow();"> {{ t.kg }}</label>
+                <input type="number" id="stE3Val" value="18" oninput="readSettingsFromForm(); calcRow();">
             </div>
             <div class="form-group">
-                <label>اقل من <input type="number" id="stE4Limit" value="100.1" style="width:70px; display:inline; padding:3px;" oninput="saveSettings();"> كجم</label>
-                <input type="number" id="stE4Val" value="24" oninput="saveSettings(); calcRow();">
+                <label>{{ t.less_than }} <input type="number" id="stE4Limit" value="100.1" style="width:70px; display:inline; padding:3px;" oninput="readSettingsFromForm(); calcRow();"> {{ t.kg }}</label>
+                <input type="number" id="stE4Val" value="24" oninput="readSettingsFromForm(); calcRow();">
             </div>
             <div class="form-group">
-                <label>اقل من <input type="number" id="stE5Limit" value="125.1" style="width:70px; display:inline; padding:3px;" oninput="saveSettings();"> كجم</label>
-                <input type="number" id="stE5Val" value="15" oninput="saveSettings(); calcRow();">
+                <label>{{ t.less_than }} <input type="number" id="stE5Limit" value="125.1" style="width:70px; display:inline; padding:3px;" oninput="readSettingsFromForm(); calcRow();"> {{ t.kg }}</label>
+                <input type="number" id="stE5Val" value="15" oninput="readSettingsFromForm(); calcRow();">
             </div>
             <div class="form-group">
-                <label>اكثر من كل ما سبق</label>
-                <input type="number" id="stE6Val" value="30" oninput="saveSettings(); calcRow();">
+                <label>{{ t.above_all }}</label>
+                <input type="number" id="stE6Val" value="30" oninput="readSettingsFromForm(); calcRow();">
             </div>
         </div>
     </div>
 
     <div style="margin-top:15px; display:flex; gap:10px;">
-        <button class="btn btn-primary" onclick="saveSettings(); alert('تم حفظ الاعدادات!');">💾 حفظ الاعدادات</button>
-        <button class="btn btn-danger" onclick="resetSettings()">↩️ استعادة الافتراضي</button>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 {{ t.save_settings }}</button>
+        <button class="btn btn-danger" onclick="resetSettings()">↩️ {{ t.restore_defaults }}</button>
     </div>
 </div>
 
@@ -226,86 +226,84 @@ tfoot td {
 <div class="summary-grid">
     <div class="sum-card">
         <div class="val" id="sumInvoices">0</div>
-        <div class="lbl">عدد الفواتير</div>
+        <div class="lbl">{{ t.fs_invoice_count }}</div>
     </div>
     <div class="sum-card">
         <div class="val" id="sumBags">0</div>
-        <div class="lbl">اجمالي الشكاير</div>
+        <div class="lbl">{{ t.fs_total_sacks }}</div>
     </div>
     <div class="sum-card">
         <div class="val" id="sumBranKg">0</div>
-        <div class="lbl">نخالة ناعمة (كجم)</div>
+        <div class="lbl">{{ t.fs_fine_bran_kg }}</div>
     </div>
     <div class="sum-card">
         <div class="val" id="sumBranVal">0</div>
-        <div class="lbl">قيمة النخالة (LE)</div>
+        <div class="lbl">{{ t.fs_bran_value }}</div>
     </div>
     <div class="sum-card">
         <div class="val" id="sumEmpties">0</div>
-        <div class="lbl">الفوارغ (LE)</div>
+        <div class="lbl">{{ t.fs_empties }}</div>
     </div>
-    <div class="sum-card" style="border-top-color:#10b981;">
-        <div class="val" id="sumTotal" style="color:#059669;">0</div>
-        <div class="lbl">الاجمالي (LE)</div>
+    <div class="sum-card" style="border-top-color:var(--gold-500);">
+        <div class="val" id="sumTotal" style="color:var(--success);">0</div>
+        <div class="lbl">{{ t.fs_total }}</div>
     </div>
 </div>
 
 <!-- Add Invoice Form -->
 <div class="card">
-    <div class="card-title">➕ اضافة فاتورة</div>
+    <div class="card-title">➕ {{ t.add_invoice }}</div>
     <div class="form-row">
         <div class="form-group">
-            <label>رقم الفاتورة</label>
+            <label>{{ t.invoice_number }}</label>
             <input type="number" id="invoiceNum" placeholder="704842">
         </div>
         <div class="form-group">
-            <label>كمية الدقيق (شكارة)</label>
+            <label>{{ t.fs_flour_sacks }}</label>
             <input type="number" id="flourBags" min="1" placeholder="10" oninput="calcRow()">
         </div>
     </div>
 
     <!-- Auto-calculated preview -->
-    <div style="background:#f0fdf4; border-radius:8px; padding:12px; margin-bottom:12px; display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:10px;">
+    <div style="background:var(--gold-50); border:1px solid var(--gold-200); border-radius:8px; padding:12px; margin-bottom:12px; display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:10px;">
         <div>
-            <div style="font-size:11px; color:#6b7280;">نخالة ناعمة (كجم)</div>
-            <div style="font-weight:bold; color:#1e3c72;" id="prvBranKg">0</div>
+            <div style="font-size:12px; color:var(--muted);">{{ t.fs_fine_bran_kg }}</div>
+            <div style="font-weight:bold; color:var(--navy-800);" id="prvBranKg">0</div>
         </div>
         <div>
-            <div style="font-size:11px; color:#6b7280;">قيمة النخالة (LE)</div>
-            <div style="font-weight:bold; color:#1e3c72;" id="prvBranVal">0</div>
+            <div style="font-size:12px; color:var(--muted);">{{ t.fs_bran_value }}</div>
+            <div style="font-weight:bold; color:var(--navy-800);" id="prvBranVal">0</div>
         </div>
         <div>
-            <div style="font-size:11px; color:#6b7280;">ق. النخالة الاضافية</div>
-            <div style="font-weight:bold; color:#1e3c72;" id="prvExtraBranVal">0</div>
+            <div style="font-size:12px; color:var(--muted);">{{ t.fs_extra_bran_value }}</div>
+            <div style="font-weight:bold; color:var(--navy-800);" id="prvExtraBranVal">0</div>
         </div>
         <div>
-            <div style="font-size:11px; color:#6b7280;">فوارغ النخالة (LE)</div>
-            <div style="font-weight:bold; color:#1e3c72;" id="prvEmpties">0</div>
+            <div style="font-size:12px; color:var(--muted);">{{ t.fs_empties }}</div>
+            <div style="font-weight:bold; color:var(--navy-800);" id="prvEmpties">0</div>
         </div>
         <div>
-            <div style="font-size:11px; color:#6b7280;">الحمولة</div>
-            <div style="font-weight:bold; color:#1e3c72;" id="prvLoad">0</div>
+            <div style="font-size:12px; color:var(--muted);">{{ t.fs_load }}</div>
+            <div style="font-weight:bold; color:var(--navy-800);" id="prvLoad">0</div>
         </div>
         <div>
-            <div style="font-size:11px; color:#6b7280;">الاجمالي (LE)</div>
-            <div style="font-size:18px; font-weight:bold; color:#059669;" id="prvTotal">0</div>
+            <div style="font-size:12px; color:var(--muted);">{{ t.fs_total }}</div>
+            <div style="font-size:18px; font-weight:bold; color:var(--success);" id="prvTotal">0</div>
         </div>
     </div>
 
     <div class="actions-row">
-        <button class="btn btn-success" onclick="addInvoice()">✅ اضافة</button>
-        <button class="btn" style="background:#e5e7eb;" onclick="clearForm()">مسح</button>
-        <span style="font-size:12px; color:#6b7280;" id="formulaHint">
-            * النخالة (كجم) = شكاير × 1.5 | قيمة النخالة = شكاير × 4 | فوارغ تبعاً لكمية النخالة (كجم)
-        </span>
+        <button class="btn btn-success" onclick="addInvoice()">✅ {{ t.add }}</button>
+        <button class="btn btn-light" onclick="clearForm()">{{ t.clear_form }}</button>
+        <span style="font-size:12px; color:var(--muted);" id="formulaHint"></span>
     </div>
 </div>
 
 <!-- Invoices Table -->
 <div class="card">
     <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
-        <span>📄 الفواتير</span>
-        <button class="btn btn-danger btn-sm" onclick="clearAll()">حذف الكل</button>
+        <span>📄 {{ t.invoices_title }}</span>
+        <button class="btn btn-danger btn-sm" onclick="clearAll()">{{ t.delete_all }}</button>
     </div>
 
     <div class="table-wrap">
@@ -313,30 +311,30 @@ tfoot td {
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>رقم الفاتورة</th>
-                    <th>كمية الدقيق<br>بالشكارة</th>
-                    <th>قيمة الدقيق</th>
-                    <th>كمية النخالة الناعمة<br>بالكيلو جرام</th>
-                    <th>قيمة النخالة الناعمة<br>بالجنية</th>
-                    <th>ك. النخالة<br>الناعمة الاضافى</th>
-                    <th>ق. النخالة<br>الناعمة الاضافى</th>
-                    <th>فوارغ النخالة<br>الناعمة بالجنيه</th>
-                    <th>الخدمة التموينية<br>بالجنيه</th>
-                    <th>النقابة<br>بالجنيه</th>
-                    <th>الاجمالى</th>
-                    <th>حذف</th>
+                    <th>{{ t.invoice_number }}</th>
+                    <th>{{ t.fs_col_flour_sacks }}</th>
+                    <th>{{ t.fs_col_flour_value }}</th>
+                    <th>{{ t.fs_col_bran_kg }}</th>
+                    <th>{{ t.fs_col_bran_value }}</th>
+                    <th>{{ t.fs_col_extra_kg }}</th>
+                    <th>{{ t.fs_col_extra_value }}</th>
+                    <th>{{ t.fs_col_empties }}</th>
+                    <th>{{ t.fs_col_service }}</th>
+                    <th>{{ t.fs_col_union }}</th>
+                    <th>{{ t.total }}</th>
+                    <th>{{ t.delete }}</th>
                 </tr>
             </thead>
             <tbody id="invoicesBody">
                 <tr id="emptyRow">
-                    <td colspan="13" style="text-align:center; padding:30px; color:#9ca3af;">
-                        لا توجد فواتير - اضف فاتورة بالنموذج اعلاه
+                    <td colspan="13" style="text-align:center; padding:30px; color:var(--muted);">
+                        {{ t.no_invoices }}
                     </td>
                 </tr>
             </tbody>
             <tfoot id="invoicesFoot" style="display:none;">
                 <tr>
-                    <td colspan="2">الاجمالي</td>
+                    <td colspan="2">{{ t.total }}</td>
                     <td id="ftBags">0</td>
                     <td id="ftFlourVal">0</td>
                     <td id="ftBranKg">0</td>
@@ -350,12 +348,12 @@ tfoot td {
                     <td></td>
                 </tr>
                 <tr>
-                    <td colspan="11">الحمولة</td>
+                    <td colspan="11">{{ t.fs_load }}</td>
                     <td id="ftLoad">0</td>
                     <td></td>
                 </tr>
-                <tr style="background:#dbeafe;">
-                    <td colspan="11">المستحق</td>
+                <tr style="background:var(--gold-50);">
+                    <td colspan="11">{{ t.fs_due }}</td>
                     <td id="ftDue">0</td>
                     <td></td>
                 </tr>
@@ -401,10 +399,11 @@ function applySettingsToForm() {
     document.getElementById('stE5Val').value   = settings.e5Val;
     document.getElementById('stE6Val').value   = settings.e6Val;
     const hint = document.getElementById('formulaHint');
-    if (hint) hint.textContent = `* النخالة = شكاير × ${settings.branKgPerBag} | قيمة النخالة = كجم × ${settings.branPrice} | فوارغ تبعاً لكمية النخالة`;
+    if (hint) hint.textContent = '* ' + T.fs_formula_hint.replace('{kg}', settings.branKgPerBag).replace('{price}', settings.branPrice);
 }
 
-function saveSettings() {
+// Live preview only; nothing is saved until the Save button
+function readSettingsFromForm() {
     settings = {
         branKgPerBag:  parseFloat(document.getElementById('stBranKgPerBag').value)  || 1.5,
         branPrice:     parseFloat(document.getElementById('stBranPrice').value)     || 4,
@@ -421,6 +420,10 @@ function saveSettings() {
         e5Val:   parseFloat(document.getElementById('stE5Val').value)   || 15,
         e6Val:   parseFloat(document.getElementById('stE6Val').value)   || 30,
     };
+}
+
+function saveSettings() {
+    readSettingsFromForm();
     fetch('/api/flour_sales/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -428,16 +431,16 @@ function saveSettings() {
     })
     .then(r => r.json())
     .then(res => {
-        if (!res.success) { alert('فشل حفظ الاعدادات: ' + (res.error || '')); return; }
+        if (!res.success) { alert(T.error_saving + ': ' + (res.error || '')); return; }
         applySettingsToForm();
         calcRow();
-        alert('✅ تم حفظ الاعدادات! (لن تُطبق بأثر رجعي على الفواتير المحفوظة سابقاً)');
+        alert('✅ ' + T.fs_settings_saved);
     })
-    .catch(err => alert('خطأ في حفظ الاعدادات: ' + err.message));
+    .catch(err => alert(T.error_saving + ': ' + err.message));
 }
 
 function resetSettings() {
-    if (!confirm('استعادة الاعدادات الافتراضية؟')) return;
+    if (!confirm(T.confirm_restore_defaults)) return;
     settings = { ...DEFAULT_SETTINGS };
     fetch('/api/flour_sales/settings', {
         method: 'POST',
@@ -446,11 +449,11 @@ function resetSettings() {
     })
     .then(r => r.json())
     .then(res => {
-        if (!res.success) { alert('فشل الاستعادة: ' + (res.error || '')); return; }
+        if (!res.success) { alert(T.error_saving + ': ' + (res.error || '')); return; }
         applySettingsToForm();
         calcRow();
     })
-    .catch(err => alert('خطأ: ' + err.message));
+    .catch(err => alert(T.error_saving + ': ' + err.message));
 }
 
 function toggleSettings() {
@@ -502,9 +505,9 @@ function addInvoice() {
     const extraKg = 0, flourVal = 0, service = 0, union = 0;
     const date = document.getElementById('salesDate').value;
 
-    if (!invoiceNum) { alert('الرجاء ادخال رقم الفاتورة'); return; }
-    if (!bags || bags <= 0) { alert('الرجاء ادخال كمية الدقيق'); return; }
-    if (invoices.find(i => i.num == invoiceNum)) { alert('رقم الفاتورة موجود بالفعل!'); return; }
+    if (!invoiceNum) { alert(T.fs_enter_invoice_number); return; }
+    if (!bags || bags <= 0) { alert(T.fs_enter_sacks); return; }
+    if (invoices.find(i => i.num == invoiceNum)) { alert(T.invoice_exists); return; }
 
     fetch('/api/flour_sales', {
         method: 'POST',
@@ -516,7 +519,7 @@ function addInvoice() {
     })
     .then(r => r.json())
     .then(res => {
-        if (!res.success) { alert('فشل حفظ الفاتورة: ' + (res.error || '')); return; }
+        if (!res.success) { alert(T.error_saving + ': ' + (res.error || '')); return; }
 
         invoices.push(res.invoice);
         invoices.sort((a, b) => a.num - b.num);
@@ -528,36 +531,36 @@ function addInvoice() {
         updateSummary();
         document.getElementById('flourBags').focus();
     })
-    .catch(err => alert('خطأ في حفظ الفاتورة: ' + err.message));
+    .catch(err => alert(T.error_saving + ': ' + err.message));
 }
 
 // ── DELETE ──
 function deleteInvoice(id) {
-    if (!confirm('حذف هذه الفاتورة؟')) return;
+    if (!confirm(T.confirm_delete_invoice)) return;
     fetch(`/api/flour_sales/${id}`, { method: 'DELETE' })
     .then(r => r.json())
     .then(res => {
-        if (!res.success) { alert('فشل الحذف: ' + (res.error || '')); return; }
+        if (!res.success) { alert(T.delete_failed + ': ' + (res.error || '')); return; }
         invoices = invoices.filter(i => i.id !== id);
         renderTable();
         updateSummary();
     })
-    .catch(err => alert('خطأ في الحذف: ' + err.message));
+    .catch(err => alert(T.delete_failed + ': ' + err.message));
 }
 
 function clearAll() {
     if (!invoices.length) return;
-    if (!confirm('حذف كل الفواتير؟')) return;
+    if (!confirm(T.confirm_delete_all_invoices)) return;
     const date = document.getElementById('salesDate').value;
     fetch(`/api/flour_sales?date=${date}`, { method: 'DELETE' })
     .then(r => r.json())
     .then(res => {
-        if (!res.success) { alert('فشل الحذف: ' + (res.error || '')); return; }
+        if (!res.success) { alert(T.delete_failed + ': ' + (res.error || '')); return; }
         invoices = [];
         renderTable();
         updateSummary();
     })
-    .catch(err => alert('خطأ في الحذف: ' + err.message));
+    .catch(err => alert(T.delete_failed + ': ' + err.message));
 }
 
 function clearForm() {
@@ -572,7 +575,7 @@ function renderTable() {
     const tfoot = document.getElementById('invoicesFoot');
 
     if (!invoices.length) {
-        tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:30px;color:#9ca3af;">لا توجد فواتير - اضف فاتورة بالنموذج اعلاه</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:30px;color:var(--muted);">${T.no_invoices}</td></tr>`;
         tfoot.style.display = 'none';
         return;
     }
@@ -590,7 +593,7 @@ function renderTable() {
             <td>${inv.empties}</td>
             <td>${inv.service || 0}</td>
             <td>${inv.union || 0}</td>
-            <td><strong style="color:#059669;">${inv.total.toFixed(2)}</strong></td>
+            <td><strong style="color:var(--success);">${inv.total.toFixed(2)}</strong></td>
             <td><button class="btn btn-danger btn-sm" onclick="deleteInvoice(${inv.id})">×</button></td>
         </tr>`).join('');
 
@@ -640,7 +643,7 @@ function loadDay() {
     fetch(`/api/flour_sales?date=${date}`)
     .then(r => r.json())
     .then(res => {
-        if (!res.success) { alert('فشل تحميل البيانات: ' + (res.error || '')); return; }
+        if (!res.success) { alert(T.error_loading_data + ': ' + (res.error || '')); return; }
         settings = { ...DEFAULT_SETTINGS, ...res.settings };
         invoices = res.invoices;
         applySettingsToForm();
@@ -648,7 +651,7 @@ function loadDay() {
         renderTable();
         updateSummary();
     })
-    .catch(err => alert('خطأ في تحميل البيانات: ' + err.message));
+    .catch(err => alert(T.error_loading_data + ': ' + err.message));
 }
 
 document.getElementById('salesDate').addEventListener('change', loadDay);
@@ -657,13 +660,15 @@ document.getElementById('salesDate').addEventListener('change', loadDay);
 // Server reads straight from the database for this date - no need to
 // ship the invoices/settings through the request anymore.
 function exportExcel() {
-    if (!invoices.length) { alert('لا توجد فواتير للتصدير'); return; }
+    if (!invoices.length) { alert(T.no_invoices_to_export); return; }
     const date = document.getElementById('salesDate').value;
     window.location.href = `/api/flour_sales/export?date=${date}`;
 }
 
 // ── INIT (always last) ──
-document.getElementById('salesDate').value = new Date().toISOString().split('T')[0];
+// local date (toISOString is UTC, which is still yesterday in Cairo before 2am)
+const _d = new Date();
+document.getElementById('salesDate').value = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}-${String(_d.getDate()).padStart(2, '0')}`;
 loadDay();
 </script>
 

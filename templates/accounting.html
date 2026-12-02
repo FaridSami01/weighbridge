@@ -22,7 +22,7 @@
 }
 
 .summary-card {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--grad-navy);
     color: white;
     padding: 25px;
     border-radius: 15px;
@@ -35,19 +35,19 @@
 }
 
 .summary-card.revenue {
-    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    background: linear-gradient(135deg, #15803d 0%, #22a35a 100%);
 }
 
 .summary-card.expenses {
-    background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+    background: linear-gradient(135deg, #b91c1c 0%, #dc4a2a 100%);
 }
 
 .summary-card.profit {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    background: var(--grad-gold);
 }
 
 .summary-card.milling {
-    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    background: var(--grad-navy);
 }
 
 .card-label {
@@ -92,23 +92,23 @@
 }
 
 .rate-item {
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--border);
     border-radius: 10px;
     padding: 20px;
     transition: border-color 0.3s;
 }
 
 .rate-item:hover {
-    border-color: #667eea;
+    border-color: var(--navy-500);
 }
 
 .rate-item.editable {
-    background: #f8f9fa;
+    background: #faf8f3;
 }
 
 .rate-label {
     font-size: 14px;
-    color: #666;
+    color: var(--muted);
     margin-bottom: 8px;
 }
 
@@ -121,14 +121,14 @@
 .rate-value input {
     flex: 1;
     padding: 10px;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--border);
     border-radius: 8px;
     font-size: 18px;
     font-weight: 600;
 }
 
 .rate-value .unit {
-    color: #666;
+    color: var(--muted);
     font-size: 14px;
 }
 
@@ -142,7 +142,7 @@
 }
 
 .btn-primary {
-    background: #667eea;
+    background: var(--navy-500);
     color: white;
 }
 
@@ -170,7 +170,7 @@
 .table-container {
     max-height: 400px;
     overflow-y: auto;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--border);
     border-radius: 8px;
     margin-bottom: 15px;
 }
@@ -181,7 +181,7 @@
 }
 
 .data-table thead {
-    background: #f8f9fa;
+    background: #faf8f3;
     position: sticky;
     top: 0;
     z-index: 10;
@@ -191,22 +191,22 @@
     padding: 12px;
     text-align: left;
     font-weight: 600;
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 2px solid var(--border);
 }
 
 .data-table td {
     padding: 12px;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--border);
 }
 
 .data-table tbody tr:hover {
-    background: #f8f9fa;
+    background: #faf8f3;
 }
 
 .data-table tfoot {
     position: sticky;
     bottom: 0;
-    background: #f8f9fa;
+    background: #faf8f3;
     font-weight: bold;
 }
 
@@ -265,13 +265,13 @@
 .filter-item label {
     font-size: 13px;
     font-weight: 600;
-    color: #666;
+    color: var(--muted);
 }
 
 .filter-item input,
 .filter-item select {
     padding: 8px 12px;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--border);
     border-radius: 8px;
 }
 
@@ -323,7 +323,7 @@
 .form-group textarea {
     width: 100%;
     padding: 10px;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--border);
     border-radius: 8px;
 }
 
@@ -481,7 +481,7 @@
             <div class="filter-item">
                 <label>{{ t.revenue_source }}</label>
                 <select id="revenueSourceFilter" onchange="renderRevenue()">
-                    <option value="">All / الكل</option>
+                    <option value="">{{ t.all }}</option>
                 </select>
             </div>
             <button class="btn btn-primary btn-sm" onclick="loadRevenue()">
@@ -494,7 +494,7 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>{{ t.date if t else 'Date' }} / التاريخ</th>
+                        <th>{{ t.date }}</th>
                         <th>{{ t.revenue_source }}</th>
                         <th>{{ t.quantity }}</th>
                         <th>{{ t.rate }}</th>
@@ -545,7 +545,7 @@
                     <option value="">{{ t.all }}</option>
                     <option value="labor">{{ t.labor }}</option>
                     <option value="transport">{{ t.wheat_transport }}</option>
-                    <option value="bags">{{ t.bags }}</option>
+                    <option value="bags">{{ t.bags_expense }}</option>
                     <option value="electricity">{{ t.electricity }}</option>
                     <option value="water">{{ t.water }}</option>
                     <option value="maintenance">{{ t.maintenance }}</option>
@@ -635,7 +635,7 @@
                 <label>{{ t.category }}</label>
                 <input type="text"
                     name="category"
-                    placeholder="Enter category (e.g., Salaries, Utilities, Maintenance...)"
+                    placeholder="{{ t.expense_category_placeholder }}"
 		    required>
             </div>
             <div class="form-group">
@@ -881,7 +881,7 @@ function printReport() {
     })
     .catch(err => {
         console.error('Print error:', err);
-        alert('خطأ في تحميل البيانات للطباعة');
+        alert(T.error_loading_data);
     });
 }
 
@@ -951,7 +951,7 @@ function loadRevenue() {
             const sel = document.getElementById('revenueSourceFilter');
             const prev = sel.value;
             const names = [...new Set(revenueCache.map(s => s.name))].sort();
-            sel.innerHTML = '<option value="">All / الكل</option>' +
+            sel.innerHTML = `<option value="">${T.all}</option>` +
                 names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
             sel.value = names.includes(prev) ? prev : '';
             renderRevenue();
@@ -1099,7 +1099,7 @@ function deleteExpense(id) {
 }
 
 function deleteRevenue(id) {
-    if (confirm('{{ t.confirm_delete if t else "Are you sure you want to delete this revenue entry?" }}')) {
+    if (confirm(T.confirm_delete_revenue)) {
         fetch(`/api/accounting/revenue/${id}`, {method: 'DELETE'})
             .then(r => r.json())
             .then(result => {
@@ -1130,7 +1130,7 @@ function loadCharts() {
             if (revenueChartInstance) revenueChartInstance.destroy();
             const ctx = document.getElementById('revenueChart');
             if (!data.labels || data.labels.length === 0) {
-                ctx.parentElement.innerHTML = '<div style="text-align:center; padding:40px; color:#999;">لا توجد بيانات إيرادات</div>';
+                ctx.parentElement.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted);">${T.no_revenue_data}</div>`;
                 return;
             }
             revenueChartInstance = new Chart(ctx, {
@@ -1158,7 +1158,7 @@ function loadCharts() {
             if (expenseChartInstance) expenseChartInstance.destroy();
             const ctx = document.getElementById('expenseChart');
             if (!data.labels || data.labels.length === 0) {
-                ctx.parentElement.innerHTML = '<div style="text-align:center; padding:40px; color:#999;">لا توجد بيانات مصروفات</div>';
+                ctx.parentElement.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted);">${T.no_expense_data}</div>`;
                 return;
             }
             expenseChartInstance = new Chart(ctx, {

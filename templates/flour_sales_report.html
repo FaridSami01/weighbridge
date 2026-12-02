@@ -1,37 +1,37 @@
 {% extends "base.html" %}
 {% block content %}
 <style>
-.rp-card{background:#fff;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.rp-bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
-.rp-bar label{display:block;font-size:12px;color:#6b7280;margin-bottom:4px}
-.rp-bar input{padding:8px;border:1px solid #d1d5db;border-radius:6px}
-.rp-btn{padding:9px 18px;border:0;border-radius:6px;background:#1e3c72;color:#fff;cursor:pointer}
-.rp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
-.rp-kpi{background:#f0fdf4;border-radius:8px;padding:12px}
-.rp-kpi small{color:#6b7280;font-size:11px}
-.rp-kpi b{display:block;font-size:20px;color:#1e3c72}
-.rp-wrap{overflow-x:auto}
-.rp-table{width:100%;border-collapse:collapse;font-size:13px}
-.rp-table th{background:#1e3c72;color:#fff;padding:8px;white-space:nowrap}
-.rp-table td{padding:7px;border-bottom:1px solid #e5e7eb;text-align:center}
-.rp-table tfoot td{font-weight:bold;background:#dbeafe}
-@media print{
-  .sidebar,.sidebar-overlay,.sidebar-toggle,#installButton,.rp-noprint{display:none!important}
-  body,.main,.content{background:#fff;margin:0;padding:0}
-  .rp-card{box-shadow:none;padding:0}
+.rp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow-sm); }
+.rp-bar { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.rp-bar label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.rp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.rp-kpi { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--gold-500); border-radius: var(--radius-sm); padding: 12px 14px; }
+.rp-kpi small { color: var(--muted); font-size: 12px; }
+.rp-kpi b { display: block; font-size: 22px; color: var(--navy-800); }
+.rp-wrap { overflow-x: auto; }
+.rp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rp-table th { background: var(--navy-700); color: #fff; padding: 9px 8px; white-space: nowrap; }
+.rp-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: center; }
+.rp-table tbody tr:nth-child(even) td { background: #faf8f3; }
+.rp-table tfoot td { font-weight: 700; background: var(--gold-50); }
+.rp-empty { padding: 30px; color: var(--muted); }
+@media print {
+  .sidebar, .sidebar-overlay, .sidebar-toggle, #installButton, .rp-noprint { display: none !important; }
+  body, .main, .content { background: #fff; margin: 0; padding: 0; }
+  .rp-card { box-shadow: none; border: none; padding: 0; }
 }
 </style>
 
 <div class="rp-card">
-  <h2 style="margin:0 0 14px">📊 تقرير مبيعات الدقيق / Flour Sales Report</h2>
+  <h1 class="page-title">📈 {{ t.flour_sales_report }}</h1>
   <div class="rp-bar rp-noprint">
-    <div><label>من تاريخ / From</label><input type="date" id="rpStart"></div>
-    <div><label>إلى تاريخ / To</label><input type="date" id="rpEnd"></div>
-    <button class="rp-btn" onclick="loadReport()">عرض</button>
-    <button class="rp-btn" style="background:#059669" onclick="window.print()">🖨️ طباعة</button>
-    <a href="/flour_sales" style="margin-inline-start:auto">← مبيعات الدقيق</a>
+    <div><label for="rpStart">{{ t.from_date }}</label><input type="date" id="rpStart"></div>
+    <div><label for="rpEnd">{{ t.to_date }}</label><input type="date" id="rpEnd"></div>
+    <button class="btn btn-primary" onclick="loadReport()">{{ t.view }}</button>
+    <button class="btn btn-success" onclick="window.print()">🖨️ {{ t.print }}</button>
+    <a href="/flour_sales" class="btn btn-light" style="margin-inline-start: auto">🧾 {{ t.flour_sales }}</a>
   </div>
-  <div id="rpPeriod" style="margin-top:12px;color:#6b7280"></div>
+  <div id="rpPeriod" class="muted" style="margin-top: 12px"></div>
 </div>
 
 <div class="rp-kpis" id="rpKpis"></div>
@@ -39,9 +39,9 @@
 <div class="rp-card rp-wrap">
   <table class="rp-table">
     <thead><tr>
-      <th>التاريخ</th><th>فواتير</th><th>شكاير</th><th>قيمة الدقيق</th>
-      <th>نخالة (كجم)</th><th>قيمة النخالة</th><th>نخالة اضافية (كجم)</th><th>ق. النخالة الاضافية</th>
-      <th>فوارغ</th><th>خدمة تموينية</th><th>نقابة</th><th>الاجمالي</th><th>الحمولة</th><th>المستحق</th>
+      <th>{{ t.date }}</th><th>{{ t.fs_invoice_count }}</th><th>{{ t.fs_total_sacks }}</th><th>{{ t.fs_col_flour_value }}</th>
+      <th>{{ t.fs_fine_bran_kg }}</th><th>{{ t.fs_bran_value }}</th><th>{{ t.fs_col_extra_kg }}</th><th>{{ t.fs_extra_bran_value }}</th>
+      <th>{{ t.fs_empties }}</th><th>{{ t.fs_col_service }}</th><th>{{ t.fs_col_union }}</th><th>{{ t.total }}</th><th>{{ t.fs_load }}</th><th>{{ t.fs_due }}</th>
     </tr></thead>
     <tbody id="rpBody"></tbody>
     <tfoot id="rpFoot"></tfoot>
@@ -64,21 +64,21 @@ function loadReport() {
   fetch(`/api/flour_sales/report?start=${s}&end=${e}`)
     .then(r => r.json())
     .then(res => {
-      if (!res.success) { alert('فشل تحميل التقرير: ' + (res.error || '')); return; }
-      const days = res.days, T = {};
-      F.forEach(k => T[k] = days.reduce((a, d) => a + d[k], 0));
-      T.due = T.total + T.load;
+      if (!res.success) { alert(T.error_loading_data + ': ' + (res.error || '')); return; }
+      const days = res.days, sum = {};
+      F.forEach(k => sum[k] = days.reduce((a, d) => a + d[k], 0));
+      sum.due = sum.total + sum.load;
       rpPeriod.textContent = `${s} → ${e}`;
-      rpKpis.innerHTML = [['فواتير', T.invoices], ['شكاير', T.bags], ['الاجمالي (LE)', T.total],
-        ['الحمولة', T.load], ['المستحق (LE)', T.due]]
+      rpKpis.innerHTML = [[T.fs_invoice_count, sum.invoices], [T.fs_total_sacks, sum.bags], [T.fs_total, sum.total],
+        [T.fs_load, sum.load], [T.fs_due, sum.due]]
         .map(([l, v]) => `<div class="rp-kpi"><small>${l}</small><b>${n(v)}</b></div>`).join('');
       rpBody.innerHTML = days.length ? days.map(d =>
         `<tr><td>${d.date}</td>${F.map(k => `<td>${n(d[k])}</td>`).join('')}<td>${n(d.total + d.load)}</td></tr>`).join('')
-        : '<tr><td colspan="14" style="padding:30px;color:#9ca3af">لا توجد مبيعات في هذه الفترة</td></tr>';
+        : `<tr><td colspan="14" class="rp-empty">${T.no_sales_in_period}</td></tr>`;
       rpFoot.innerHTML = days.length
-        ? `<tr><td>الاجمالي</td>${F.map(k => `<td>${n(T[k])}</td>`).join('')}<td>${n(T.due)}</td></tr>` : '';
+        ? `<tr><td>${T.total}</td>${F.map(k => `<td>${n(sum[k])}</td>`).join('')}<td>${n(sum.due)}</td></tr>` : '';
     })
-    .catch(err => alert('خطأ: ' + err.message));
+    .catch(err => alert(T.error_loading_data + ': ' + err.message));
 }
 </script>
 {% endblock %}

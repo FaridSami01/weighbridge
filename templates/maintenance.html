@@ -17,14 +17,14 @@
 .page-title {
     font-size: 28px;
     font-weight: 700;
-    color: #2c3e50;
+    color: var(--navy-800);
 }
 
 .tabs {
     display: flex;
     gap: 10px;
     margin-bottom: 25px;
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 2px solid var(--border);
     padding-bottom: 0;
 }
 
@@ -36,18 +36,18 @@
     cursor: pointer;
     font-size: 15px;
     font-weight: 600;
-    color: #666;
+    color: var(--muted);
     transition: all 0.3s;
 }
 
 .tab.active {
-    color: #3498db;
-    border-bottom-color: #3498db;
+    color: var(--navy-500);
+    border-bottom-color: var(--navy-500);
 }
 
 .tab:hover {
-    color: #3498db;
-    background: #f8f9fa;
+    color: var(--navy-500);
+    background: #faf8f3;
 }
 
 .tab-content {
@@ -75,22 +75,22 @@
 
 .alert-card.overdue {
     background: #fee;
-    border-left-color: #e74c3c;
+    border-left-color: var(--danger);
 }
 
 .alert-card.due-soon {
     background: #fef9e7;
-    border-left-color: #f39c12;
+    border-left-color: var(--gold-500);
 }
 
 .alert-card.low-stock {
-    background: #fff3cd;
+    background: var(--gold-50);
     border-left-color: #ff9800;
 }
 
 .alert-card.upcoming {
     background: #e8f5e9;
-    border-left-color: #27ae60;
+    border-left-color: var(--success);
 }
 
 .alert-card h3 {
@@ -124,7 +124,7 @@
 .section-title {
     font-size: 18px;
     font-weight: 600;
-    color: #2c3e50;
+    color: var(--navy-800);
 }
 
 /* Table */
@@ -132,7 +132,7 @@
     overflow-x: auto;
     max-height: 600px;
     overflow-y: auto;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--border);
     border-radius: 8px;
 }
 
@@ -142,7 +142,7 @@
 }
 
 .data-table thead {
-    background: #f8f9fa;
+    background: #faf8f3;
     position: sticky;
     top: 0;
     z-index: 10;
@@ -162,7 +162,7 @@
 }
 
 .data-table tbody tr:hover {
-    background: #f8f9fa;
+    background: #faf8f3;
 }
 
 /* Status Badges */
@@ -176,7 +176,7 @@
 
 .status-overdue {
     background: #fee;
-    color: #c0392b;
+    color: var(--danger);
 }
 
 .status-due-soon {
@@ -186,7 +186,7 @@
 
 .status-scheduled {
     background: #e8f5e9;
-    color: #27ae60;
+    color: var(--success);
 }
 
 .status-active {
@@ -205,21 +205,21 @@
 }
 
 .priority-critical {
-    color: #c0392b;
+    color: var(--danger);
     font-weight: bold;
 }
 
 .priority-high {
-    color: #e67e22;
+    color: var(--gold-500);
     font-weight: bold;
 }
 
 .priority-medium {
-    color: #f39c12;
+    color: var(--gold-500);
 }
 
 .priority-low {
-    color: #95a5a6;
+    color: var(--muted);
 }
 
 /* Buttons */
@@ -234,27 +234,27 @@
 }
 
 .btn-primary {
-    background: #3498db;
+    background: var(--navy-500);
     color: white;
 }
 
 .btn-primary:hover {
-    background: #2980b9;
+    background: var(--navy-500);
     transform: translateY(-2px);
 }
 
 .btn-success {
-    background: #27ae60;
+    background: var(--success);
     color: white;
 }
 
 .btn-warning {
-    background: #f39c12;
+    background: var(--gold-500);
     color: white;
 }
 
 .btn-danger {
-    background: #e74c3c;
+    background: var(--danger);
     color: white;
 }
 
@@ -313,7 +313,7 @@
 .form-group textarea {
     width: 100%;
     padding: 10px;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--border);
     border-radius: 6px;
     font-size: 14px;
 }
@@ -332,7 +332,7 @@
 
 .equipment-card {
     background: white;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--border);
     border-radius: 10px;
     padding: 20px;
     transition: all 0.3s;
@@ -340,18 +340,18 @@
 
 .equipment-card:hover {
     box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    border-color: #3498db;
+    border-color: var(--navy-500);
 }
 
 .equipment-card h3 {
     margin: 0 0 10px 0;
     font-size: 18px;
-    color: #2c3e50;
+    color: var(--navy-800);
 }
 
 .equipment-info {
     font-size: 13px;
-    color: #666;
+    color: var(--muted);
     margin: 5px 0;
 }
 
@@ -372,13 +372,13 @@
 .filter-item label {
     font-size: 13px;
     font-weight: 600;
-    color: #666;
+    color: var(--muted);
 }
 
 .filter-item select,
 .filter-item input {
     padding: 8px 12px;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--border);
     border-radius: 6px;
 }
 </style>
@@ -942,21 +942,25 @@ function completeMaintenance(scheduleId) {
 
 function viewLog(logId) {
     // Show detailed view of maintenance log
-    alert('View log ' + logId);
+    alert(T.feature_not_available);
 }
 
 function viewEquipment(equipmentId) {
     // Show equipment details and history
-    alert('View equipment ' + equipmentId);
+    alert(T.feature_not_available);
 }
 
 function adjustStock(partId) {
-    const qty = prompt('{{ t.adjust_stock }} (+ or -):');
-    if (qty !== null) {
+    const input = prompt(T.adjust_stock + ' (+/-):');
+    if (input === null) return;
+    const qty = parseInt(input, 10);
+    // A non-number would be sent as null and wipe the part's quantity
+    if (isNaN(qty) || qty === 0) { alert(T.enter_whole_number); return; }
+    {
         fetch(`/api/maintenance/parts/${partId}/adjust`, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({adjustment: parseInt(qty)})
+            body: JSON.stringify({adjustment: qty})
         })
         .then(r => r.json())
         .then(result => {
@@ -969,15 +973,15 @@ function adjustStock(partId) {
 }
 
 function showAddScheduleModal() {
-    alert('Add schedule modal - to be implemented');
+    alert(T.feature_not_available);
 }
 
 function showAddEquipmentModal() {
-    alert('Add equipment modal - to be implemented');
+    alert(T.feature_not_available);
 }
 
 function showAddPartModal() {
-    alert('Add part modal - to be implemented');
+    alert(T.feature_not_available);
 }
 </script>
 
