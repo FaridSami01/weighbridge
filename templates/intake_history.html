@@ -567,13 +567,14 @@
                         data-status="{{ 'completed' if r.second_weight and r.second_weight > 0 else 'pending' }}"
                         data-date="{{ r.captured_at.strftime('%Y-%m-%d') if r.captured_at else '' }}"
                         data-net="{{ (r.net_weight or 0)|float }}"
+                        data-test="{{ 1 if r.is_test else 0 }}"
                         data-search="{{ r.truck_number or '' }} {{ r.driver_name or '' }} {{ r.governorate or '' }}">
                         {% if session.get('role') == 'ADMIN' %}
                         <td>
                             <input type="checkbox" class="row-checkbox" value="{{ r.id }}" onchange="updateBulkDeleteButton()">
                         </td>
                         {% endif %}
-                        <td>{{ loop.index }}</td>
+                        <td>{{ loop.index }}{% if r.is_test %}<span class="test-badge">🧪 {{ t.test_badge }}</span>{% endif %}</td>
                         <td>{{ r.captured_at.strftime('%Y-%m-%d %H:%M') if r.captured_at else '-' }}</td>
                         <td>{{ r.vendor_name or '-' }}</td>
                         <td>{{ r.truck_number or '-' }}</td>
@@ -653,6 +654,7 @@ function calculateStats() {
     let completed = 0;
     
     rows.forEach(row => {
+        if (row.dataset.test === '1') return;   // test records don't count
         totalWeight += parseFloat(row.dataset.net) || 0;
         
         if (row.dataset.status === 'pending') {
@@ -662,7 +664,7 @@ function calculateStats() {
         }
     });
     
-    document.getElementById('totalRecords').textContent = rows.length;
+    document.getElementById('totalRecords').textContent = pending + completed;
     document.getElementById('totalWeight').textContent = totalWeight.toLocaleString('en-US', {maximumFractionDigits: 0}) + ' ' + T.kg;
     document.getElementById('pendingCount').textContent = pending;
     document.getElementById('completedCount').textContent = completed;

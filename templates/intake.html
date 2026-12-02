@@ -186,6 +186,8 @@
                 </div>
             </div>
 
+            {% if test_mode %}<p class="muted" style="text-align: center; margin-top: 6px;">🧪 {{ t.test_mode_zero_hint }}</p>{% endif %}
+
             <div class="action-buttons">
                 <button type="button" class="btn btn-gold" id="captureBtn" onclick="captureWeight()">⚖️ {{ t.capture_weight }}</button>
                 <button type="submit" class="btn btn-primary">💾 {{ t.save }}</button>
@@ -256,7 +258,7 @@ function clearForm() {
 }
 
 document.getElementById("intakeForm").addEventListener("submit", function (e) {
-    if (!(parseFloat(document.getElementById("gross").value) > 0)) {
+    if (!TEST_MODE && !(parseFloat(document.getElementById("gross").value) > 0)) {
         e.preventDefault();
         alert(T.capture_before_save);
         return;
