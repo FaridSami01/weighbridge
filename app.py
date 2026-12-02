@@ -2266,12 +2266,15 @@ def api_charts_revenue():
     try:
         with get_db() as conn:
             cursor = conn.cursor(dictionary=True)
+            # Use the page's selected period (it sends start/end); default to this month
+            start = request.args.get('start') or datetime.now().strftime('%Y-%m-01')
+            end = request.args.get('end') or datetime.now().strftime('%Y-%m-%d')
             cursor.execute("""
                 SELECT source_type, SUM(amount) as total
                 FROM accounting_revenue
-                WHERE YEAR(date) = YEAR(CURDATE()) AND MONTH(date) = MONTH(CURDATE())
+                WHERE date BETWEEN %s AND %s
                 GROUP BY source_type
-            """)
+            """, (start, end))
             data = cursor.fetchall()
             
             source_names = {
@@ -2295,12 +2298,15 @@ def api_charts_expenses():
     try:
         with get_db() as conn:
             cursor = conn.cursor(dictionary=True)
+            # Use the page's selected period (it sends start/end); default to this month
+            start = request.args.get('start') or datetime.now().strftime('%Y-%m-01')
+            end = request.args.get('end') or datetime.now().strftime('%Y-%m-%d')
             cursor.execute("""
                 SELECT category, SUM(amount) as total
                 FROM accounting_expenses
-                WHERE YEAR(date) = YEAR(CURDATE()) AND MONTH(date) = MONTH(CURDATE())
+                WHERE date BETWEEN %s AND %s
                 GROUP BY category
-            """)
+            """, (start, end))
             data = cursor.fetchall()
             
             category_names = {
