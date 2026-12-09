@@ -146,11 +146,11 @@
                     </div>
                     <div class="form-group">
                         <label for="first_weight">{{ t.first_weight }} ({{ t.kg }})</label>
-                        <input type="number" name="first_weight" id="first_weight" readonly>
+                        <input type="number" name="first_weight" id="first_weight" {% if test_mode %}min="0" oninput="calculateWeights()"{% else %}readonly{% endif %}>
                     </div>
                     <div class="form-group">
                         <label for="second_weight">{{ t.second_weight }} ({{ t.kg }})</label>
-                        <input type="number" name="second_weight" id="second_weight" class="calculated-field" readonly value="0">
+                        <input type="number" name="second_weight" id="second_weight" class="calculated-field" {% if test_mode %}min="0" oninput="calculateWeights()"{% else %}readonly{% endif %} value="0">
                     </div>
                     <div class="form-group">
                         <label for="net_weight_display">{{ t.net_weight }} ({{ t.kg }})</label>
@@ -298,6 +298,8 @@ function fillFormWithData(data) {
     document.getElementById("marine").value = data.marine || '';
     document.getElementById("load_type").value = data.load_type || '';
     document.getElementById("first_weight").value = data.first_weight || data.gross || 0;
+    // Test mode: first weight is editable only on test records
+    if (TEST_MODE) document.getElementById("first_weight").readOnly = !data.is_test;
     
     // Store first weighing datetime for print receipt
     if (data.captured_at) {
