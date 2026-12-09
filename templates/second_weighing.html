@@ -262,9 +262,11 @@ function calculateWeights() {
     const totalWeight = numBags * bagWeight;
     document.getElementById("total_weight").value = totalWeight;
     
-    // Calculate كود (Difference) = |Code Weight - Total Weight|
-    const difference = Math.abs(codeWeight - totalWeight);
-    document.getElementById("difference").value = difference;
+    // كود (Difference) = Code Weight - Total Weight: + scale heavier than sacks, - lighter
+    const difference = codeWeight - totalWeight;
+    const diffField = document.getElementById("difference");
+    diffField.value = difference;
+    diffField.style.setProperty("color", difference < 0 ? "var(--danger, #dc2626)" : "", "important");
 }
 
 // Load first weighing data

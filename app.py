@@ -643,7 +643,7 @@ def second_weighing():
                 # CORRECTED CALCULATIONS
                 code_weight = abs(first_weight - second_weight)  # كود الوزن = |First - Second|
                 total_weight = num_bags * bag_weight             # اجمالي الوزن = Bags × Weight
-                difference = abs(code_weight - total_weight)      # كود = difference
+                difference = code_weight - total_weight           # كود: + scale heavier than sacks, - lighter
 
                 # net_weight is generated as gross_weight - tare_weight, so store the
                 # heavier reading as gross and the lighter as tare (works for both
