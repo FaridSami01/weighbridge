@@ -177,7 +177,7 @@
             <div class="form-row weights-row">
                 <div class="form-group">
                     <label for="gross">{{ t.gross_weight }} ({{ t.kg }})<span class="auto-tag">{{ t.from_scale }}</span></label>
-                    <input type="number" name="gross" id="gross" class="weight-display-field" readonly value="0" required>
+                    <input type="number" name="gross" id="gross" class="weight-display-field" {% if test_mode %}oninput="document.getElementById('first_weight').value = this.value"{% else %}readonly{% endif %} min="0" value="0" required>
                 </div>
 
                 <div class="form-group">

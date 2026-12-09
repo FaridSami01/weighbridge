@@ -626,7 +626,7 @@ def second_weighing():
                 
                 # Get first weight - use fine_bran_given (first_weight column)
                 cursor.execute("""
-                    SELECT fine_bran_given as first_weight FROM intake WHERE id = %s
+                    SELECT fine_bran_given as first_weight, is_test FROM intake WHERE id = %s
                 """, (intake_id,))
                 result = cursor.fetchone()
                 
@@ -635,6 +635,10 @@ def second_weighing():
                     return redirect('/second_weighing')
                 
                 first_weight = float(result['first_weight'] or 0)
+                # Test mode: first weight may be edited by hand on this screen
+                if in_test_mode() and result['is_test'] and request.form.get('first_weight'):
+                    first_weight = float(request.form['first_weight'])
+                    cursor.execute("UPDATE intake SET fine_bran_given = %s WHERE id = %s", (first_weight, intake_id))
                 
                 # CORRECTED CALCULATIONS
                 code_weight = abs(first_weight - second_weight)  # كود الوزن = |First - Second|
@@ -1028,7 +1032,8 @@ def get_intake(intake_id):
                     i.fine_bran_given as first_weight,
                     i.second_weight,
                     i.net_weight,
-                    i.gross_weight as gross
+                    i.gross_weight as gross,
+                    i.is_test
                 FROM intake i
                 LEFT JOIN vendors v ON i.vendor_id = v.id
                 WHERE i.id = %s
