@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% macro label(n) %}{{ t.get('col_' ~ n) or t.get(n) or n.replace('_', ' ') }}{% endmacro %}
+{% block content %}
+<style>
+.crumbs { font-size: 14px; margin-bottom: 8px; }
+.crumbs a { color: var(--navy-500); text-decoration: none; }
+.row-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 18px; }
+.row-form .wide { grid-column: 1 / -1; }
+.row-form label { display: block; font-weight: 700; color: var(--navy-800); font-size: 14px; margin-bottom: 4px; }
+.row-form .ro-tag { font-weight: 400; font-size: 11px; color: var(--muted); margin-inline-start: 6px; }
+.row-form .check { display: flex; align-items: center; gap: 8px; padding-top: 26px; }
+.row-form .check input { width: 18px; height: 18px; }
+.actions { display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; margin-top: 20px; }
+</style>
+
+<div class="crumbs"><a href="/admin">⚙️ {{ t.back_to_admin }}</a> › <a href="/admin/table/{{ table }}">{{ t['tbl_' ~ table] }}</a></div>
+<div>
+    <h1 class="page-title">{% if row_id %}{{ t.edit_record }} #{{ row_id }}{% else %}{{ t.new_record }}{% endif %} · {{ t['tbl_' ~ table] }}</h1>
+</div>
+
+<form method="POST" class="card" id="rowForm">
+    <div class="row-form">
+    {% for c in cols %}
+        {% set v = values[c.name] %}
+        {% if c.readonly %}
+            {% if row_id %}
+            <div><label>{{ label(c.name) }}<span class="ro-tag">{{ t.read_only_field }}</span></label>
+                <input type="text" value="{{ v.replace('T', ' ') if c.kind == 'datetime' else v }}" readonly></div>
+            {% endif %}
+        {% elif c.kind == 'bool' %}
+            <div class="check"><input type="checkbox" id="f_{{ c.name }}" name="{{ c.name }}" value="1" {{ 'checked' if v not in ['', '0'] }}>
+                <label for="f_{{ c.name }}" style="margin: 0;">{{ label(c.name) }}</label></div>
+        {% else %}
+            <div class="{{ 'wide' if c.kind == 'text' }}">
+                <label for="f_{{ c.name }}">{{ label(c.name) }}</label>
+                {% if c.name in fk %}
+                <select id="f_{{ c.name }}" name="{{ c.name }}">
+                    <option value="">—</option>
+                    {% for id, name in fk[c.name].items() %}<option value="{{ id }}" {{ 'selected' if v == id|string }}>{{ name }}</option>{% endfor %}
+                    {% if v and v|int not in fk[c.name] %}<option value="{{ v }}" selected>#{{ v }}</option>{% endif %}
+                </select>
+                {% elif c.kind == 'enum' %}
+                <select id="f_{{ c.name }}" name="{{ c.name }}">
+                    {% if c.nullable or not v %}<option value="">—</option>{% endif %}
+                    {% for o in c.options %}<option value="{{ o }}" {{ 'selected' if v == o }}>{{ t.get(o) or t.get(o|lower) or o }}</option>{% endfor %}
+                </select>
+                {% elif c.kind == 'text' %}
+                <textarea id="f_{{ c.name }}" name="{{ c.name }}" rows="3">{{ v }}</textarea>
+                {% elif c.kind == 'int' %}
+                <input type="number" step="1" id="f_{{ c.name }}" name="{{ c.name }}" value="{{ v }}">
+                {% elif c.kind == 'decimal' %}
+                <input type="number" step="any" id="f_{{ c.name }}" name="{{ c.name }}" value="{{ v }}">
+                {% elif c.kind == 'datetime' %}
+                <input type="datetime-local" id="f_{{ c.name }}" name="{{ c.name }}" value="{{ v }}">
+                {% elif c.kind == 'date' %}
+                <input type="date" id="f_{{ c.name }}" name="{{ c.name }}" value="{{ v }}">
+                {% elif c.kind == 'time' %}
+                <input type="time" step="1" id="f_{{ c.name }}" name="{{ c.name }}" value="{{ v }}">
+                {% else %}
+                <input type="text" id="f_{{ c.name }}" name="{{ c.name }}" value="{{ v }}" {% if c.maxlength %}maxlength="{{ c.maxlength }}"{% endif %}>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endfor %}
+    </div>
+    <div class="actions">
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-primary">💾 {{ t.save }}</button>
+            <a href="/admin/table/{{ table }}" class="btn btn-light">{{ t.back_to_list }}</a>
+        </div>
+        {% if row_id %}
+        <button type="submit" form="deleteForm" class="btn btn-danger">🗑️ {{ t.delete }}</button>
+        {% endif %}
+    </div>
+</form>
+{% if row_id %}
+<form method="POST" id="deleteForm" action="/admin/table/{{ table }}/{{ row_id }}/delete" onsubmit="return confirm(T.confirm_delete_record)"></form>
+{% endif %}
+{% endblock %}

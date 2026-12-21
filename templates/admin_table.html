@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% macro label(n) %}{{ t.get('col_' ~ n) or t.get(n) or n.replace('_', ' ') }}{% endmacro %}
+{% block content %}
+<style>
+.crumbs { font-size: 14px; margin-bottom: 8px; }
+.crumbs a { color: var(--navy-500); text-decoration: none; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; padding: 14px 16px; }
+.toolbar label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.toolbar input { width: auto; min-width: 150px; padding: 7px 10px; }
+.toolbar .grow { flex: 1; }
+.toolbar .grow input { width: 100%; }
+.list { padding: 0; overflow-x: auto; }
+.list table { width: 100%; font-size: 14px; }
+.list th { background: var(--navy-700); color: #fff; padding: 9px 12px; text-align: start; white-space: nowrap; }
+.list td { padding: 8px 12px; border-bottom: 1px solid var(--border); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list tbody tr { cursor: pointer; }
+.list tbody tr:hover td { background: var(--gold-50); }
+.list .num { text-align: end; font-variant-numeric: tabular-nums; }
+.pager { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 14px 0; }
+</style>
+
+<div class="crumbs"><a href="/admin">⚙️ {{ t.back_to_admin }}</a></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+    <h1 class="page-title">{{ t['tbl_' ~ table] }} <span style="font-size: 15px; opacity: .8;">({{ '{:,}'.format(total) }} {{ t.records }})</span></h1>
+    <a href="/admin/table/{{ table }}/new" class="btn btn-gold">➕ {{ t.add_record }}</a>
+</div>
+
+<form method="GET" class="card toolbar">
+    <div class="grow"><label>{{ t.search }}</label><input type="search" name="q" value="{{ args.q or '' }}" placeholder="{{ t.search }}…"></div>
+    {% if date_col %}
+    <div><label>{{ t.from_date }}</label><input type="date" name="start" value="{{ args.start or '' }}"></div>
+    <div><label>{{ t.to_date }}</label><input type="date" name="end" value="{{ args.end or '' }}"></div>
+    {% endif %}
+    <button class="btn btn-primary">🔍 {{ t.search }}</button>
+    {% if args %}<a href="/admin/table/{{ table }}" class="btn btn-light">{{ t.clear }}</a>{% endif %}
+    <a href="?{{ args|urlencode }}{{ '&' if args }}export=csv" class="btn btn-light">⬇️ {{ t.export_csv }}</a>
+</form>
+
+<div class="card list">
+    {% if rows %}
+    <table>
+        <thead><tr><th>#</th>{% for c in cols if c.name != 'id' %}<th>{{ label(c.name) }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for r in rows %}
+        <tr onclick="location.href='/admin/table/{{ table }}/{{ r.id }}'">
+            <td><a href="/admin/table/{{ table }}/{{ r.id }}">{{ r.id }}</a></td>
+            {% for c in cols if c.name != 'id' %}
+            {% set v = r[c.name] %}
+            {% if c.fk %}<td>{{ fk.get(c.name, {}).get(v, v) if v is not none else '' }}</td>
+            {% elif c.kind == 'bool' %}<td>{{ '✔️' if v else '' }}</td>
+            {% elif c.kind in ['int', 'decimal'] %}<td class="num">{{ ('{:,}'.format(v) if v is not none else '') }}</td>
+            {% elif c.kind == 'datetime' %}<td>{{ v.strftime('%Y-%m-%d %H:%M') if v else '' }}</td>
+            {% elif c.kind == 'enum' %}<td>{{ t.get(v) or t.get(v|lower) or v or '' }}</td>
+            {% else %}<td title="{{ v or '' }}">{{ v if v is not none else '' }}</td>{% endif %}
+            {% endfor %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<p class="muted" style="padding: 20px;">{{ t.no_records }}</p>{% endif %}
+</div>
+
+{% if pages > 1 %}
+<div class="pager">
+    {% if page > 1 %}<a class="btn btn-light btn-sm" href="?{{ dict(args, page=page - 1)|urlencode }}">{{ t.previous }}</a>{% endif %}
+    <span class="muted">{{ t.page_of.replace('{page}', page|string).replace('{pages}', pages|string) }}</span>
+    {% if page < pages %}<a class="btn btn-light btn-sm" href="?{{ dict(args, page=page + 1)|urlencode }}">{{ t.next }}</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
