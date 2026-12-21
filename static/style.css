@@ -57,7 +57,7 @@ body { color: var(--text); }
 a { color: var(--navy-500); }
 
 /* ── Form controls ───────────────────────────────────────────────────── */
-input[type=text], input[type=number], input[type=date], input[type=password],
+input[type=text], input[type=number], input[type=date], input[type=datetime-local], input[type=time], input[type=password],
 input[type=email], input[type=tel], input[type=search], input:not([type]),
 select, textarea {
     border: 1px solid var(--border);

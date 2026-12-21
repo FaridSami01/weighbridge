@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, render_template, redirect, url_for, session, make_response, flash
+from flask import Flask, request, jsonify, render_template, redirect, url_for, session, make_response, flash, abort
 from io import BytesIO
 from datetime import datetime
 from reportlab.lib import colors
@@ -2013,65 +2013,393 @@ def export_flour_sales():
 def reports():
     return render_template("reports.html")
 
+# ============================================================================
+# ADMIN PANEL - browse/edit every table (like Django admin), users, change log
+# ============================================================================
+import csv
+import io
+import json
+import re as _re
+from datetime import date as _date, datetime as _dt, timedelta as _td
+from decimal import Decimal as _Dec
+
+# table -> (section, columns shown in the list, date column for the From/To filter)
+ADMIN_TABLES = {
+    "intake":               ("weighbridge", ["captured_at", "truck_number", "vendor_id", "wheat_type", "gross_weight", "tare_weight", "net_weight", "is_test"], "captured_at"),
+    "vendors":              ("weighbridge", ["name", "phone", "notes"], None),
+    "stock":                ("stock", ["product", "quantity_kg"], None),
+    "stock_products":       ("stock", ["product_code", "product_name", "category", "quantity", "unit", "min_level"], None),
+    "stock_movements":      ("stock", ["movement_date", "product_id", "movement_type", "quantity", "balance_after", "created_by"], "movement_date"),
+    "flour_sales":          ("sales", ["sale_date", "invoice_num", "bags", "flour_val", "total", "created_by"], "sale_date"),
+    "flour_sales_settings": ("sales", ["bran_kg_per_bag", "bran_price", "extra_bran_rate"], None),
+    "accounting_revenue":   ("sales", ["date", "source_type", "description", "quantity", "rate", "amount"], "date"),
+    "accounting_expenses":  ("sales", ["date", "category", "description", "amount", "created_by"], "date"),
+    "accounting_config":    ("sales", ["config_key", "config_value", "unit", "description"], None),
+    "packing":              ("packing", ["created_at", "product_type", "bag_weight", "bag_count", "total_weight", "production_line", "shift"], "created_at"),
+    "packing_bags":         ("packing", ["bag_date", "machine_name", "product_type", "bag_size", "weight", "bag_number"], "bag_date"),
+    "packing_data":         ("packing", ["packed_date", "machine_name", "bag_number", "weight_kg", "operator"], "packed_date"),
+    "bag_sizes":            ("packing", ["product_type", "bag_size_kg", "fine_bran_per_bag"], None),
+    "equipment":            ("maintenance", ["equipment_code", "equipment_name", "equipment_type", "location", "status"], None),
+    "equipment_meters":     ("maintenance", ["reading_date", "equipment_id", "hours_reading", "recorded_by"], "reading_date"),
+    "maintenance_schedule": ("maintenance", ["equipment_id", "task_name", "frequency_type", "frequency_value", "next_due_date", "priority", "is_active"], None),
+    "maintenance_logs":     ("maintenance", ["performed_date", "equipment_id", "log_type", "performed_by", "total_cost", "status"], "performed_date"),
+    "spare_parts":          ("maintenance", ["part_code", "part_name", "part_category", "quantity_in_stock", "minimum_stock_level", "unit_cost"], None),
+}
+ADMIN_SECTIONS = ["weighbridge", "stock", "sales", "packing", "maintenance"]
+# foreign key column -> (table, label column): shown as a name and edited with a dropdown
+ADMIN_FK = {
+    "vendor_id": ("vendors", "name"),
+    "equipment_id": ("equipment", "equipment_name"),
+    "product_id": ("stock_products", "product_name"),
+    "schedule_id": ("maintenance_schedule", "task_name"),
+}
+ADMIN_PAGE_SIZE = 50
+
+
+def ensure_admin_log_table():
+    try:
+        with get_db() as conn:
+            conn.cursor().execute("""
+                CREATE TABLE IF NOT EXISTS admin_log (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    username VARCHAR(50),
+                    action VARCHAR(10),
+                    table_name VARCHAR(64),
+                    row_id INT,
+                    changes TEXT
+                ) DEFAULT CHARSET=utf8mb4""")
+            conn.commit()
+    except Exception as e:
+        print(f"admin_log table not created: {e}")
+
+
+ensure_admin_log_table()
+
+
+def _admin_log(cur, action, table, row_id, changes):
+    cur.execute("INSERT INTO admin_log (username, action, table_name, row_id, changes) VALUES (%s,%s,%s,%s,%s)",
+                (session.get("user"), action, table, row_id, json.dumps(changes, ensure_ascii=False, default=str)))
+
+
+def _s(v):
+    return v.decode() if isinstance(v, (bytes, bytearray)) else v
+
+
+def _admin_columns(cur, table):
+    cur.execute("""SELECT COLUMN_NAME, DATA_TYPE, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA,
+                          CHARACTER_MAXIMUM_LENGTH
+                   FROM information_schema.COLUMNS
+                   WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s ORDER BY ORDINAL_POSITION""", (table,))
+    cols = []
+    for r in cur.fetchall():
+        r = {k: _s(v) for k, v in r.items()}
+        name, dtype, ctype, extra = r["COLUMN_NAME"], r["DATA_TYPE"].lower(), r["COLUMN_TYPE"].lower(), (r["EXTRA"] or "").lower()
+        if name.startswith("password"):
+            continue
+        c = {"name": name, "nullable": r["IS_NULLABLE"] == "YES", "maxlength": r["CHARACTER_MAXIMUM_LENGTH"],
+             # ids, generated values (net weight, total cost) and "updated at" are set by the database
+             "readonly": "auto_increment" in extra or "generated" in extra or "on update" in extra,
+             "options": None, "fk": ADMIN_FK.get(name)}
+        if dtype == "enum":
+            c["kind"], c["options"] = "enum", _re.findall(r"'((?:[^']|'')*)'", ctype)
+        elif ctype.startswith("tinyint(1)"):
+            c["kind"] = "bool"
+        elif dtype in ("int", "bigint", "smallint", "mediumint", "tinyint"):
+            c["kind"] = "int"
+        elif dtype in ("decimal", "float", "double"):
+            c["kind"] = "decimal"
+        elif dtype in ("date", "datetime", "timestamp", "time"):
+            c["kind"] = {"timestamp": "datetime"}.get(dtype, dtype)
+        elif dtype in ("text", "mediumtext", "longtext"):
+            c["kind"] = "text"
+        else:
+            c["kind"] = "str"
+        cols.append(c)
+    return cols
+
+
+def _admin_existing_tables(cur):
+    cur.execute("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()")
+    return {_s(r["TABLE_NAME"]) for r in cur.fetchall()}
+
+
+def _admin_fk_choices(cur, cols, existing):
+    choices = {}
+    for c in cols:
+        if c["fk"] and c["fk"][0] in existing:
+            t, label = c["fk"]
+            cur.execute(f"SELECT id, `{label}` AS label FROM `{t}` ORDER BY `{label}`")
+            choices[c["name"]] = {r["id"]: r["label"] for r in cur.fetchall()}
+    return choices
+
+
+def _admin_form_value(v):
+    """Database value -> the string an <input> shows (also used to detect changes)."""
+    if v is None:
+        return ""
+    if isinstance(v, _dt):
+        return v.strftime("%Y-%m-%dT%H:%M")
+    if isinstance(v, _date):
+        return v.isoformat()
+    if isinstance(v, _td):
+        s = int(v.total_seconds())
+        return f"{s // 3600:02d}:{s % 3600 // 60:02d}:{s % 60:02d}"
+    if isinstance(v, _Dec):
+        return format(v, "f")
+    return str(v)
+
+
+def _admin_parse(c, form):
+    if c["kind"] == "bool":
+        return 1 if form.get(c["name"]) else 0
+    raw = form.get(c["name"], "")
+    if c["kind"] in ("str", "text"):
+        return raw
+    raw = raw.strip()
+    if raw == "":
+        return None
+    if c["kind"] == "datetime":
+        raw = raw.replace("T", " ")
+    return raw
+
+
+def _admin_table_or_404(table):
+    if table not in ADMIN_TABLES:
+        abort(404)
+
+
+def _admin_filters(cols, table):
+    """WHERE clause for the search box and the From/To dates."""
+    where, params = [], []
+    q = request.args.get("q", "").strip()
+    if q:
+        text_cols = [c["name"] for c in cols if c["kind"] in ("str", "text", "enum")]
+        parts = [f"`{n}` LIKE %s" for n in text_cols]
+        params += [f"%{q}%"] * len(text_cols)
+        if q.isdigit():
+            parts.append("id = %s")
+            params.append(int(q))
+        where.append("(" + (" OR ".join(parts) or "0") + ")")
+    date_col = ADMIN_TABLES[table][2]
+    if date_col:
+        if request.args.get("start"):
+            where.append(f"DATE(`{date_col}`) >= %s")
+            params.append(request.args["start"])
+        if request.args.get("end"):
+            where.append(f"DATE(`{date_col}`) <= %s")
+            params.append(request.args["end"])
+    return (" WHERE " + " AND ".join(where)) if where else "", params
+
+
 @app.route("/admin")
 @login_required
-@block_weighbridge_operator
 @admin_required
 def admin():
-    try:
-        with get_db() as conn:
-            cur = conn.cursor(dictionary=True)
-            cur.execute("SELECT id, username, role FROM users ORDER BY id")
-            users = cur.fetchall() or []
-        return render_template("admin.html", users=users)
-    except Exception as e:
-        print(f"Unhandled error: {e}")
-        return render_template("admin.html", users=[])
+    with get_db() as conn:
+        cur = conn.cursor(dictionary=True)
+        existing = _admin_existing_tables(cur)
+        sections = {s: [] for s in ADMIN_SECTIONS}
+        for table, (section, _cols, _d) in ADMIN_TABLES.items():
+            if table in existing:
+                cur.execute(f"SELECT COUNT(*) AS n FROM `{table}`")
+                sections[section].append((table, cur.fetchone()["n"]))
+        cur.execute("SELECT id, username, role FROM users ORDER BY id")
+        users = cur.fetchall()
+        log = []
+        if "admin_log" in existing:
+            cur.execute("SELECT * FROM admin_log ORDER BY id DESC LIMIT 15")
+            log = cur.fetchall()
+    return render_template("admin.html", sections=sections, users=users, log=log)
+
+
+@app.route("/admin/table/<table>")
+@login_required
+@admin_required
+def admin_table(table):
+    _admin_table_or_404(table)
+    page = max(request.args.get("page", 1, type=int), 1)
+    with get_db() as conn:
+        cur = conn.cursor(dictionary=True)
+        existing = _admin_existing_tables(cur)
+        if table not in existing:
+            abort(404)
+        cols = _admin_columns(cur, table)
+        where, params = _admin_filters(cols, table)
+        shown = [c for c in cols if c["name"] in ADMIN_TABLES[table][1]]
+        names = ", ".join(["id"] + [f"`{c['name']}`" for c in shown if c["name"] != "id"])
+        if request.args.get("export") == "csv":
+            cur.execute(f"SELECT * FROM `{table}`{where} ORDER BY id DESC", params)
+            rows = cur.fetchall()
+            out = io.StringIO()
+            out.write("\ufeff")  # so Excel opens Arabic text correctly
+            w = csv.writer(out)
+            keys = [c["name"] for c in cols]
+            w.writerow(keys)
+            for r in rows:
+                w.writerow([_admin_form_value(r.get(k)) for k in keys])
+            resp = make_response(out.getvalue())
+            resp.headers["Content-Type"] = "text/csv; charset=utf-8"
+            resp.headers["Content-Disposition"] = f"attachment; filename={table}_{_date.today()}.csv"
+            return resp
+        cur.execute(f"SELECT COUNT(*) AS n FROM `{table}`{where}", params)
+        total = cur.fetchone()["n"]
+        cur.execute(f"SELECT {names} FROM `{table}`{where} ORDER BY id DESC LIMIT %s OFFSET %s",
+                    params + [ADMIN_PAGE_SIZE, (page - 1) * ADMIN_PAGE_SIZE])
+        rows = cur.fetchall()
+        fk = _admin_fk_choices(cur, shown, existing)
+    args = {k: v for k, v in request.args.items() if k not in ("page", "export")}
+    return render_template("admin_table.html", table=table, cols=shown, rows=rows, fk=fk, total=total,
+                           page=page, pages=max((total + ADMIN_PAGE_SIZE - 1) // ADMIN_PAGE_SIZE, 1),
+                           date_col=ADMIN_TABLES[table][2], args=args)
+
+
+@app.route("/admin/table/<table>/new", methods=["GET", "POST"])
+@app.route("/admin/table/<table>/<int:row_id>", methods=["GET", "POST"])
+@login_required
+@admin_required
+def admin_row(table, row_id=None):
+    _admin_table_or_404(table)
+    with get_db() as conn:
+        cur = conn.cursor(dictionary=True)
+        existing = _admin_existing_tables(cur)
+        if table not in existing:
+            abort(404)
+        cols = _admin_columns(cur, table)
+        row = {}
+        if row_id is not None:
+            cur.execute(f"SELECT * FROM `{table}` WHERE id = %s", (row_id,))
+            row = cur.fetchone()
+            if not row:
+                abort(404)
+        if request.method == "POST":
+            editable = [c for c in cols if not c["readonly"]]
+            try:
+                if row_id is None:
+                    values = {c["name"]: _admin_parse(c, request.form) for c in editable}
+                    values = {k: v for k, v in values.items() if v is not None}
+                    cur.execute(f"INSERT INTO `{table}` ({', '.join(f'`{k}`' for k in values)}) "
+                                f"VALUES ({', '.join(['%s'] * len(values))})", list(values.values()))
+                    row_id = cur.lastrowid or values.get("id")
+                    _admin_log(cur, "add", table, row_id, values)
+                else:
+                    changes = {}
+                    for c in editable:
+                        if c["kind"] != "bool" and c["name"] not in request.form:
+                            continue  # never blank a field the form didn't send
+                        new = _admin_parse(c, request.form)
+                        before = _admin_form_value(row.get(c["name"]))
+                        if c["kind"] == "datetime":
+                            before = before.replace("T", " ")
+                        if _admin_form_value(new) != before:
+                            changes[c["name"]] = [_admin_form_value(row.get(c["name"])), new]
+                    if changes:
+                        cur.execute(f"UPDATE `{table}` SET {', '.join(f'`{k}` = %s' for k in changes)} WHERE id = %s",
+                                    [v[1] for v in changes.values()] + [row_id])
+                        _admin_log(cur, "edit", table, row_id, changes)
+                conn.commit()
+                flash(_("saved_successfully"), "success")
+                return redirect(f"/admin/table/{table}")
+            except Exception as e:
+                conn.rollback()
+                flash(f"{_('error_saving')}: {e}", "danger")
+                row = {**row, **{c["name"]: request.form.get(c["name"]) for c in editable}}
+        fk = _admin_fk_choices(cur, cols, existing)
+    values = {c["name"]: _admin_form_value(row.get(c["name"])) for c in cols}
+    return render_template("admin_row.html", table=table, cols=cols, values=values, fk=fk, row_id=row_id)
+
+
+@app.route("/admin/table/<table>/<int:row_id>/delete", methods=["POST"])
+@login_required
+@admin_required
+def admin_row_delete(table, row_id):
+    _admin_table_or_404(table)
+    with get_db() as conn:
+        cur = conn.cursor(dictionary=True)
+        cur.execute(f"SELECT * FROM `{table}` WHERE id = %s", (row_id,))
+        row = cur.fetchone()
+        if row:
+            try:
+                cur.execute(f"DELETE FROM `{table}` WHERE id = %s", (row_id,))
+                _admin_log(cur, "delete", table, row_id,
+                           {k: _admin_form_value(v) for k, v in row.items() if not k.startswith("password")})
+                conn.commit()
+                flash(_("deleted_successfully"), "success")
+            except Exception as e:
+                conn.rollback()
+                flash(f"{_('error_deleting')}: {e}", "danger")
+    return redirect(f"/admin/table/{table}")
+
 
 @app.route("/admin/vendors")
+@app.route("/admin/stock")
 @login_required
-@block_weighbridge_operator
 @admin_required
-def admin_vendors():
-    try:
-        with get_db() as conn:
-            cur = conn.cursor(dictionary=True)
-            cur.execute("SELECT * FROM vendors ORDER BY name")
-            vendors = cur.fetchall() or []
-        return render_template("admin_vendors.html", vendors=vendors)
-    except Exception as e:
-        print(f"Unhandled error: {e}")
-        return render_template("admin_vendors.html", vendors=[])
+def admin_old_pages():
+    return redirect("/admin/table/" + request.path.rsplit("/", 1)[1])
 
-@app.route("/admin/stock", methods=["GET", "POST"])
+
+def _admins_left(cur, excluding_id):
+    cur.execute("SELECT COUNT(*) AS n FROM users WHERE role = 'ADMIN' AND id <> %s", (excluding_id,))
+    return cur.fetchone()["n"]
+
+
+@app.route("/admin/users", methods=["POST"])
 @login_required
-@block_weighbridge_operator
 @admin_required
-def admin_stock():
-    if request.method == "POST":
+def admin_users():
+    f = request.form
+    action, uid = f.get("action"), f.get("id", type=int)
+    with get_db() as conn:
+        cur = conn.cursor(dictionary=True)
+        cur.execute("SELECT id, username, role FROM users WHERE id = %s", (uid,))
+        user = cur.fetchone()
+        is_me = bool(user) and user["username"] == session.get("user")
         try:
-            stock_id = request.form.get("id")
-            qty = request.form.get("quantity")
-            
-            with get_db() as conn:
-                cur = conn.cursor()
-                # YOUR schema uses quantity_kg
-                cur.execute("UPDATE stock SET quantity_kg = %s WHERE id = %s", (qty, stock_id))
-                conn.commit()
-            flash(_("stock_adjusted_successfully"), "success")
+            if action == "add":
+                username, pw, role = f.get("username", "").strip(), f.get("password", ""), f.get("role")
+                if not username or len(pw) < 4 or role not in ("ADMIN", "USER", "OPERATOR"):
+                    flash(_("user_add_invalid"), "danger")
+                    return redirect("/admin#users")
+                cur.execute("SELECT 1 FROM users WHERE username = %s", (username,))
+                if cur.fetchone():
+                    flash(_("username_taken"), "danger")
+                    return redirect("/admin#users")
+                cur.execute("INSERT INTO users (username, password_hash, role) VALUES (%s, %s, %s)",
+                            (username, generate_password_hash(pw), role))
+                _admin_log(cur, "add", "users", cur.lastrowid, {"username": username, "role": role})
+            elif not user:
+                abort(404)
+            elif action == "role":
+                role = f.get("role")
+                if role not in ("ADMIN", "USER", "OPERATOR"):
+                    abort(400)
+                if user["role"] == "ADMIN" and role != "ADMIN" and (is_me or not _admins_left(cur, uid)):
+                    flash(_("cannot_remove_own_admin"), "danger")
+                    return redirect("/admin#users")
+                cur.execute("UPDATE users SET role = %s WHERE id = %s", (role, uid))
+                _admin_log(cur, "edit", "users", uid, {"role": [user["role"], role]})
+            elif action == "password":
+                pw = f.get("password", "")
+                if len(pw) < 4:
+                    flash(_("user_add_invalid"), "danger")
+                    return redirect("/admin#users")
+                cur.execute("UPDATE users SET password_hash = %s WHERE id = %s", (generate_password_hash(pw), uid))
+                _admin_log(cur, "edit", "users", uid, {"password": "changed"})
+            elif action == "delete":
+                if is_me or (user["role"] == "ADMIN" and not _admins_left(cur, uid)):
+                    flash(_("cannot_remove_own_admin"), "danger")
+                    return redirect("/admin#users")
+                cur.execute("DELETE FROM users WHERE id = %s", (uid,))
+                _admin_log(cur, "delete", "users", uid, {"username": user["username"], "role": user["role"]})
+            else:
+                abort(400)
+            conn.commit()
+            flash(_("saved_successfully"), "success")
         except Exception as e:
-            print(f"Unhandled error: {e}")
-            flash(_("stock_update_error"), "danger")
-    
-    try:
-        with get_db() as conn:
-            cur = conn.cursor(dictionary=True)
-            cur.execute("SELECT id, product, quantity_kg as quantity FROM stock")
-            stock = cur.fetchall() or []
-        return render_template("admin_stock.html", stock=stock)
-    except Exception as e:
-        print(f"Unhandled error: {e}")
-        return render_template("admin_stock.html", stock=[])
+            conn.rollback()
+            flash(f"{_('error_saving')}: {e}", "danger")
+    return redirect("/admin#users")
 
 
 # ============================================================================

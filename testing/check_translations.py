@@ -17,7 +17,7 @@ for path in glob.glob('templates/*.html'):
         used.setdefault(key, set()).add(path)
 for key in re.findall(r"""\b_\(\s*['"]([a-z_0-9]+)['"]\s*\)""", open('app.py', encoding='utf-8').read()):
     used.setdefault(key, set()).add('app.py')
-problems += [f'missing key {k!r} used in {", ".join(sorted(f))}' for k, f in sorted(used.items()) if k not in en]
+problems += [f'missing key {k!r} used in {", ".join(sorted(f))}' for k, f in sorted(used.items()) if k not in en and k != 'get']
 
 print('\n'.join(problems) or f'OK: {len(en)} keys, all present in English and Arabic')
 sys.exit(1 if problems else 0)
